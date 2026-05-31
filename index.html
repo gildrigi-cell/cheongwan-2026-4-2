@@ -1,0 +1,3906 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>청완 4-2 신용마을</title>
+  <style>
+    :root{
+      --bg:#f3f6fb; --card:#fff; --line:#dfe7f2; --text:#081224; --sub:#64748b;
+      --blue:#2563eb; --purple:#7c3aed; --green:#16a34a; --green-bg:#dcfce7;
+      --red:#dc2626; --red-bg:#fee2e2; --yellow:#d97706; --yellow-bg:#fef3c7;
+      --gray:#eef2f7; --shadow:0 14px 34px rgba(15,23,42,.08);
+      --dia:#7c3aed; --dia-bg:#ede9fe; --gold:#d97706; --gold-bg:#fef3c7;
+      --silver:#16a34a; --silver-bg:#dcfce7; --bronze:#c2410c; --bronze-bg:#ffedd5;
+      --warn:#dc2626; --warn-bg:#fee2e2;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif}
+    .wrap{max-width:1360px;margin:0 auto;padding:8px 12px 20px}
+    .hero{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border-radius:16px;padding:12px 18px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .hero h1{margin:0;font-size:28px;line-height:1.1;letter-spacing:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+    .hero p{margin:0;font-weight:850;font-size:14px;opacity:.95}
+    .hero-name{font-size:18px;font-weight:1000;opacity:.95}
+    .user{margin-top:5px;font-size:12px;font-weight:850;opacity:.9}
+    .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{border:0;border-radius:14px;padding:11px 16px;font-weight:950;cursor:pointer;background:#fff;color:#1d4ed8;box-shadow:0 4px 12px rgba(15,23,42,.14);white-space:nowrap}
+    .btn.secondary{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:none}
+    .btn.danger{color:#b91c1c}
+    .login,.wait{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:var(--shadow);display:none;align-items:center;justify-content:space-between;gap:12px}
+    .login.on,.wait.on{display:flex}
+    .login-title{font-size:20px;font-weight:950;margin-bottom:5px}
+    .login-sub{font-size:14px;color:var(--sub);font-weight:800}
+    .status{margin-top:12px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line);color:var(--sub);font-weight:850;display:none}
+    .status.on{display:block}.status.err{background:var(--red-bg);border-color:#fecaca;color:var(--red)}.status.ok{background:var(--green-bg);border-color:#bbf7d0;color:var(--green)}
+    .menu{display:none;gap:8px;flex-wrap:wrap;margin:12px 0}
+    .menu.on{display:flex}
+    .menu-btn{border:1px solid var(--line);background:#fff;color:#334155;border-radius:999px;padding:9px 13px;font-size:13px;font-weight:950;cursor:pointer}
+    .menu-btn.active{background:#111827;color:#fff;border-color:#111827}
+    .role-badge{display:inline-flex;margin-top:6px;border-radius:999px;padding:6px 10px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);font-size:12px;font-weight:950}
+    .main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+    .side{display:grid;gap:10px}
+    .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+    .card h2{margin:0 0 12px;font-size:20px;letter-spacing:-.035em}
+    .page{display:none}.page.on{display:block}
+    .grade-list{display:grid;gap:8px}
+    .grade-row{display:grid;grid-template-columns:76px 1fr 34px;gap:8px;align-items:center}
+    .grade-label{font-size:13px;font-weight:950;display:flex;align-items:center;gap:5px;white-space:nowrap}
+    .bar-bg{height:13px;background:var(--gray);border-radius:999px;overflow:hidden}
+    .bar{height:100%;border-radius:999px;min-width:0}
+    .grade-count{font-size:13px;font-weight:950;color:var(--sub);text-align:right}
+    .g-dia{color:var(--dia)}.bg-dia{background:var(--dia)}
+    .g-gold{color:var(--gold)}.bg-gold{background:var(--gold)}
+    .g-silver{color:var(--silver)}.bg-silver{background:var(--silver)}
+    .g-bronze{color:var(--bronze)}.bg-bronze{background:var(--bronze)}
+    .g-warn{color:var(--warn)}.bg-warn{background:var(--warn)}
+    .line{font-size:13px;line-height:1.45;color:#334155;font-weight:800;margin:3px 0}
+    .pill-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+    .pill{border-radius:999px;padding:6px 9px;background:var(--gray);color:#334155;font-size:12px;font-weight:950;display:inline-flex;gap:3px;align-items:center;white-space:nowrap}
+    .pill.green{background:var(--green-bg);color:var(--green)}.pill.red{background:var(--red-bg);color:var(--red)}.pill.yellow{background:var(--yellow-bg);color:var(--yellow)}.pill.purple{background:var(--dia-bg);color:var(--dia)}
+    .quest-list,.fine-list{display:grid;gap:8px;max-height:260px;overflow:auto;padding-right:2px}
+    .quest,.fine,.list-item{border:1px solid var(--line);background:#fff;border-radius:14px;padding:11px 12px}
+    .fine{border-color:#fecaca}
+    .quest-title,.item-title{font-size:15px;font-weight:950;line-height:1.25;margin-bottom:5px}
+    .quest-meta,.item-meta,.fine-detail{font-size:12px;color:#334155;font-weight:800;line-height:1.42}
+    .fine-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:4px}
+    .fine-name{font-size:14px;font-weight:950}
+    .fine-status{font-size:11px;font-weight:950;border-radius:999px;padding:3px 7px;background:var(--red-bg);color:var(--red);white-space:nowrap}
+    .fine-status.done{background:var(--green-bg);color:var(--green)}.fine-status.request{background:var(--yellow-bg);color:var(--yellow)}.fine-status.hold{background:var(--yellow-bg);color:var(--yellow)}
+    .student-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+    .student{border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px;min-height:96px}
+    .student.me{outline:3px solid #60a5fa;outline-offset:2px;background:#eff6ff}
+    .student-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:9px}
+    .student-no{font-size:12px;color:var(--sub);font-weight:950;margin-bottom:2px}
+    .student-name{font-size:17px;font-weight:1000;letter-spacing:0}
+    .grade-pill{border-radius:999px;padding:5px 9px;font-size:12px;font-weight:950;white-space:nowrap}
+    .grade-dia{background:var(--dia-bg);color:var(--dia)}.grade-gold{background:var(--gold-bg);color:var(--gold)}.grade-silver{background:var(--silver-bg);color:var(--silver)}.grade-bronze{background:var(--bronze-bg);color:var(--bronze)}.grade-warn{background:var(--warn-bg);color:var(--warn)}
+    .score-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+    .score{background:var(--gray);border-radius:9px;text-align:center;padding:7px 3px}
+    .score-num{font-size:16px;font-weight:1000}.score-label{font-size:10px;color:var(--sub);font-weight:950;margin-top:1px}
+    .empty{background:var(--gray);border-radius:13px;padding:12px;color:var(--sub);font-weight:850}
+    .my-layout{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .big-score{font-size:42px;font-weight:1000;letter-spacing:-.05em;margin:6px 0}
+    .weekly-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .hidden{display:none!important}
+    @media(max-width:1100px){.main,.my-layout{grid-template-columns:1fr}.student-grid,#studentsGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:680px){.wrap{padding:8px}.hero{flex-direction:column;align-items:flex-start}.student-grid,.weekly-grid{grid-template-columns:1fr}.login,.wait{flex-direction:column;align-items:flex-start}}
+
+    /* v10: 안정 로그인 + 복수 선택 요청 */
+    .green-btn{background:#16a34a!important;color:white!important;box-shadow:none!important}
+    .request-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .check-row{display:flex;align-items:flex-start;gap:8px}
+    .quest-check,.undo-check{width:18px;height:18px;margin-top:2px}
+    .quest-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+    .btn.small{padding:7px 10px;border-radius:10px;font-size:12px}
+
+
+    /* v12: 내 화면 재배치 / 내 기록 별도 페이지 / 요청 취소 */
+    .my-v12-layout{height:calc(100vh - 190px);min-height:620px;display:grid;grid-template-columns:0.9fr 1.25fr;gap:12px}
+    .my-left{display:grid;grid-template-rows:minmax(215px,.7fr) minmax(220px,.9fr) minmax(150px,.55fr);gap:12px;min-height:0}
+    .my-left .card,.my-quest-card{display:flex;flex-direction:column;min-height:0}
+    .my-quest-card .quest-list{flex:1;min-height:0;max-height:none}
+    .student-hero-card{position:relative;overflow:hidden;border-radius:22px;padding:20px;background:linear-gradient(135deg,#eff6ff,#ffffff);border:1px solid #bfdbfe;min-height:100%}
+    .student-hero-card:before{content:"";position:absolute;right:-60px;top:-70px;width:210px;height:210px;border-radius:50%;background:rgba(124,58,237,.12)}
+    .student-hero-top{position:relative;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .student-hero-name{font-size:28px;font-weight:1000;letter-spacing:-.05em;line-height:1}
+    .student-hero-grade{margin-top:8px;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:1000}
+    .student-hero-score{position:relative;text-align:center;margin:18px 0 12px}
+    .student-hero-score .num{font-size:70px;line-height:.95;font-weight:1000;letter-spacing:-.07em}
+    .student-hero-score .label{font-size:12px;color:var(--sub);font-weight:900}
+    .growth-box{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:13px 14px;margin-top:12px}
+    .growth-main{font-size:30px;font-weight:1000;letter-spacing:-.04em}
+    .growth-msg{font-size:13px;font-weight:850;color:#334155;margin-top:3px;line-height:1.35}
+    .metric-row{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+    .metric{background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:13px;padding:9px;text-align:center}
+    .metric .n{font-size:19px;font-weight:1000}.metric .l{font-size:11px;color:var(--sub);font-weight:900}
+    .section-title-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+    .section-title-line h3{margin:0;font-size:16px}
+    .group-block{border:1px solid var(--line);border-radius:16px;background:#fff;margin-bottom:9px;overflow:hidden}
+    .group-head{padding:9px 11px;font-size:13px;font-weight:1000;background:#f8fafc;display:flex;align-items:center;justify-content:space-between}
+    .group-head.overdue{background:#fff7ed;color:#c2410c}.group-head.open{background:#eff6ff;color:#2563eb}.group-head.requested{background:#fef3c7;color:#b45309}.group-head.done{background:#f8fafc;color:#64748b}
+    .group-body{padding:8px}
+    .task-item{border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 10px;margin-bottom:7px}
+    .task-item:last-child{margin-bottom:0}
+    .task-title{font-size:14px;font-weight:1000;line-height:1.25}.task-meta{font-size:12px;color:#475569;font-weight:800;margin-top:3px;line-height:1.35}
+    .task-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:7px}
+    .cancel-btn{background:#fff7ed!important;color:#c2410c!important;border:1px solid #fed7aa!important;box-shadow:none!important}
+    .record-page-grid{height:calc(100vh - 190px);min-height:620px;display:grid;grid-template-columns:1fr;gap:12px}
+    .record-card{display:flex;flex-direction:column;min-height:0}.record-card .quest-list{flex:1;min-height:0;max-height:none}
+    .record-search{width:min(360px,52vw);border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:13px;font-weight:850;background:#fff}
+    .record-search:focus{outline:2px solid #93c5fd;outline-offset:1px}
+    .record-all-block{height:100%;margin-bottom:0;display:flex;flex-direction:column;min-height:0}
+    .record-all-block .group-body{flex:1;min-height:0;overflow:auto;max-height:none!important}
+    details.complete-box{border:1px solid var(--line);border-radius:16px;background:#fff;margin-top:8px}
+    details.complete-box>summary{cursor:pointer;padding:10px 12px;font-size:13px;font-weight:1000;color:#64748b;list-style:none}
+    details.complete-box>summary::-webkit-details-marker{display:none}
+    details.complete-box .group-body{border-top:1px solid var(--line)}
+    .dept-subgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+    .dept-subbtn{border:1px solid var(--line);background:#fff;border-radius:16px;padding:16px;text-align:left;cursor:pointer}
+    .dept-subbtn .t{font-size:17px;font-weight:1000}.dept-subbtn .d{font-size:12px;color:var(--sub);font-weight:800;margin-top:3px}
+    @media(max-width:1100px){
+      .my-v12-layout,.record-page-grid{height:auto;min-height:0;grid-template-columns:1fr}
+      .my-left{grid-template-rows:auto}
+    }
+
+
+    /* v12.1: 프레임 넘침 수정 + 내부 스크롤 정리 */
+    html,body{height:100%;overflow:hidden}
+    .wrap{height:100vh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:10px}
+    .hero{flex:0 0 auto}
+    .menu{flex:0 0 auto}
+    .status{flex:0 0 auto}
+    .page{flex:1 1 auto;min-height:0;overflow:auto}
+    .page.on{display:block}
+    .card{overflow:hidden}
+    .my-v12-layout{height:100%;min-height:0;grid-template-columns:0.82fr 1.28fr}
+    .my-left{min-height:0;grid-template-rows:minmax(205px,.68fr) minmax(220px,.84fr) minmax(150px,.52fr)}
+    .student-hero-card{padding:14px 16px;border-radius:20px}
+    .student-hero-card:before{right:-78px;top:-86px;width:190px;height:190px}
+    .student-hero-name{font-size:24px}
+    .student-hero-grade{margin-top:6px;padding:6px 10px;font-size:13px}
+    .student-hero-score{margin:7px 0 6px}
+    .student-hero-score .num{font-size:52px}
+    .growth-box{padding:8px 10px;margin-top:6px;border-radius:14px}
+    .growth-main{font-size:22px}
+    .growth-msg{font-size:12px}
+    .metric-row{gap:6px;margin-top:7px}
+    .metric{padding:6px;border-radius:12px}
+    .metric .n{font-size:17px}
+    .metric .l{font-size:10px}
+    .my-left .quest-list,.my-quest-card .quest-list{flex:1;min-height:0;overflow:auto;max-height:none}
+    .group-block{flex:0 0 auto}
+    .group-body{min-height:0}
+    .task-item{padding:8px 9px;margin-bottom:6px}
+    .task-title{font-size:13px}
+    .task-meta{font-size:11px}
+    .record-page-grid{height:100%;min-height:0}
+    .record-card{height:100%;min-height:0}
+    .record-card>.quest-list{flex:1;min-height:0;overflow:auto;max-height:none}
+    #myRecordsPage>.group-block>.group-body{max-height:210px;overflow:auto}
+
+
+    #pageBoard .card,#pageDashboard .card{height:100%;min-height:0;display:flex;flex-direction:column}
+    #gradeBoard,#studentsGrid{flex:1;min-height:0;overflow:auto}
+    #studentsGrid{grid-template-columns:repeat(5,minmax(0,1fr));align-content:start}
+    #studentsGrid .student{min-height:116px}
+    @media(max-width:1100px){#studentsGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:680px){#studentsGrid{grid-template-columns:1fr}}
+
+
+    /* v12.2: 요청 상태 문구 명확화 + 내 카드 내부 축소 */
+    .student-hero-card{padding:11px 13px}
+    .student-hero-name{font-size:21px}
+    .student-hero-grade{font-size:12px;padding:5px 9px}
+    .student-hero-score{margin:4px 0 4px}
+    .student-hero-score .num{font-size:44px}
+    .student-hero-score .label{font-size:10px}
+    .growth-box{padding:6px 8px;margin-top:4px}
+    .growth-box .line{font-size:11px}
+    .growth-main{font-size:19px}
+    .growth-msg{font-size:11px}
+    .metric-row{margin-top:5px;gap:5px}
+    .metric{padding:5px}
+    .metric .n{font-size:15px}
+    .metric .l{font-size:9px}
+    details.complete-box>summary:focus{outline:none}
+    details.complete-box>summary{border:0}
+    .pending-note{font-size:11px;color:#92400e;font-weight:800;margin-top:3px}
+
+
+    /* v12.3: 내 카드 정보가 절대 잘리지 않도록 구조 변경 */
+    #myProfile{flex:1;min-height:0;display:flex}
+    .profile-compact{
+      width:100%;
+      min-height:0;
+      display:grid;
+      grid-template-rows:auto auto auto;
+      gap:8px;
+      border:1px solid #bfdbfe;
+      border-radius:18px;
+      background:linear-gradient(135deg,#eff6ff,#ffffff);
+      padding:12px;
+      overflow:visible;
+    }
+    .profile-main-row{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:10px;
+      align-items:center;
+      min-width:0;
+    }
+    .profile-name{
+      font-size:24px;
+      line-height:1.05;
+      font-weight:1000;
+      letter-spacing:-.05em;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .profile-grade{
+      margin-top:6px;
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      border-radius:999px;
+      padding:5px 9px;
+      font-size:12px;
+      font-weight:1000;
+    }
+    .profile-score{
+      text-align:right;
+      min-width:86px;
+    }
+    .profile-score .num{
+      font-size:44px;
+      line-height:.9;
+      font-weight:1000;
+      letter-spacing:-.06em;
+    }
+    .profile-score .label{
+      margin-top:2px;
+      font-size:10px;
+      color:var(--sub);
+      font-weight:900;
+    }
+    .profile-growth{
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#fff;
+      padding:8px 10px;
+      display:grid;
+      grid-template-columns:auto 1fr;
+      gap:8px;
+      align-items:center;
+    }
+    .profile-growth .diff{
+      font-size:24px;
+      font-weight:1000;
+      letter-spacing:-.04em;
+      line-height:1;
+    }
+    .profile-growth .text{
+      font-size:12px;
+      font-weight:850;
+      color:#334155;
+      line-height:1.35;
+      min-width:0;
+    }
+    .profile-growth .label{
+      display:block;
+      color:#64748b;
+      font-size:11px;
+      font-weight:950;
+      margin-bottom:2px;
+    }
+    .profile-metrics{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:6px;
+    }
+    .profile-metric{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.85);
+      border-radius:12px;
+      padding:6px 4px;
+      text-align:center;
+    }
+    .profile-metric .n{
+      font-size:17px;
+      font-weight:1000;
+      line-height:1.05;
+    }
+    .profile-metric .l{
+      margin-top:2px;
+      font-size:10px;
+      color:var(--sub);
+      font-weight:900;
+    }
+    .profile-old-hidden{display:none!important}
+    .my-left{grid-template-rows:minmax(150px,.46fr) minmax(240px,.92fr) minmax(150px,.58fr)}
+    .profile-compact{gap:6px;padding:10px;border-radius:16px}
+    .profile-main-row{align-items:start}
+    .profile-grade{margin-top:0}
+    .profile-score .num{font-size:40px}
+    .profile-growth{padding:7px 9px}
+    .profile-growth .diff{font-size:22px}
+    .profile-metrics{grid-template-columns:repeat(2,1fr)}
+    .profile-metric{padding:5px 4px}
+
+
+    /* 부서 화면 */
+    .dept-panel{display:grid;grid-template-columns:260px minmax(0,1fr);gap:12px;height:calc(100vh - 220px);min-height:520px}
+    .dept-side{border:1px solid var(--line);border-radius:18px;background:#fff;padding:12px;overflow:auto}
+    .dept-content{border:1px solid var(--line);border-radius:18px;background:#fff;padding:14px;overflow:auto}
+    .dept-list{display:grid;gap:8px}
+    .dept-card{border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:#fff}
+    .dept-card.pending{border-color:#fde68a;background:#fffbeb}
+    .dept-card .title{font-size:15px;font-weight:1000;line-height:1.25}
+    .dept-card .meta{font-size:12px;color:#475569;font-weight:800;line-height:1.45;margin-top:4px}
+    .dept-card .actions{margin-top:8px;display:flex;gap:7px;flex-wrap:wrap}
+    .dept-mini-btn{width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:11px;cursor:pointer}
+    .dept-mini-btn.active{background:#111827;color:#fff;border-color:#111827}
+    .dept-mini-btn .t{font-size:15px;font-weight:1000}
+    .dept-mini-btn .d{font-size:11px;font-weight:800;color:#64748b;margin-top:2px}
+    .dept-mini-btn.active .d{color:#e5e7eb}
+    .dept-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+    .dept-form label{display:grid;gap:5px;font-size:12px;font-weight:950;color:#475569}
+    .dept-form select,.dept-form input{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px;font-weight:850;background:#fff}
+    .dept-help{border-radius:14px;background:#f8fafc;border:1px solid var(--line);padding:10px;margin:8px 0 12px;color:#334155;font-size:13px;font-weight:800;line-height:1.45}
+    @media(max-width:900px){.dept-panel{grid-template-columns:1fr;height:auto}.dept-form{grid-template-columns:1fr}}
+
+
+    /* v12.6: 행정부 일괄 평가 */
+    .admin-bulk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+    .admin-mode-row{display:flex;gap:7px;flex-wrap:wrap}
+    .admin-mode-btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:1000;cursor:pointer}
+    .admin-mode-btn.good.active{background:#dcfce7;border-color:#86efac;color:#166534}
+    .admin-mode-btn.mid.active{background:#f1f5f9;border-color:#cbd5e1;color:#334155}
+    .admin-mode-btn.bad.active{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+    .admin-bulk-counts{display:flex;gap:6px;flex-wrap:wrap}
+    .admin-count-pill{border-radius:999px;padding:5px 9px;font-size:12px;font-weight:1000;background:#f8fafc;border:1px solid var(--line)}
+    .admin-count-pill.good{background:#dcfce7;color:#166534;border-color:#86efac}
+    .admin-count-pill.mid{background:#f1f5f9;color:#334155;border-color:#cbd5e1}
+    .admin-count-pill.bad{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+    .admin-bulk-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+    .admin-student-card{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 8px;min-height:76px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px}
+    .admin-student-card.good{background:#dcfce7;border-color:#22c55e;color:#14532d}
+    .admin-student-card.mid{background:#f1f5f9;border-color:#94a3b8;color:#334155}
+    .admin-student-card.bad{background:#fee2e2;border-color:#ef4444;color:#7f1d1d}
+    .admin-student-card .num{font-size:11px;font-weight:900;color:#64748b}
+    .admin-student-card .name{font-size:16px;font-weight:1100;line-height:1.1}
+    .admin-student-card .mark{font-size:12px;font-weight:1000;min-height:16px}
+    .admin-save-bar{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+    .admin-save-info{margin-right:auto;font-size:13px;font-weight:900;color:#475569}
+    @media(max-width:1000px){.admin-bulk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(max-width:720px){.admin-bulk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-student-card .name{font-size:14px}}
+
+
+    /* v12.7: 행정부 전체 선택 / 1일 1회 안내 */
+    .admin-quick-row{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 4px}
+    .admin-quick-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:1000;cursor:pointer}
+    .admin-rule-note{font-size:12px;font-weight:900;color:#475569;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+
+
+    /* v12.8: 행정부 저장 버튼 상단 노출 */
+    .admin-top-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:8px 0 10px}
+    .admin-top-info{margin-right:auto;font-size:13px;font-weight:1000;color:#475569}
+    .admin-save-primary{background:#111827!important;color:#fff!important;border-color:#111827!important}
+    .admin-save-sticky{position:sticky;bottom:8px;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:14px;padding:8px;margin-top:10px;box-shadow:0 12px 28px rgba(15,23,42,.10)}
+
+
+    /* v12.9: 교육부/통계청 퀘스트 만들기 */
+    .dept-section-title{font-size:15px;font-weight:1100;margin:14px 0 8px;display:flex;align-items:center;gap:6px}
+    .dept-create-card{border:1px solid var(--line);background:#f8fafc;border-radius:16px;padding:12px;margin:10px 0 14px}
+    .dept-form.three{grid-template-columns:1.2fr .7fr .55fr .45fr}
+    .dept-created-list{display:grid;gap:7px;margin:8px 0 12px}
+    .dept-created-card{border:1px solid var(--line);border-radius:13px;background:#fff;padding:10px 11px}
+    .dept-created-card .title{font-size:14px;font-weight:1000;line-height:1.25}
+    .dept-created-card .meta{font-size:12px;color:#475569;font-weight:800;margin-top:4px;line-height:1.45}
+    .dept-quest-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+    .dept-quest-main{min-width:0}
+    .dept-quest-meta{font-size:12px;color:#475569;font-weight:850;line-height:1.35;margin-top:3px}
+    .dept-quest-card .quest-batch-btn{margin-top:0;flex:0 0 auto}
+    @media(max-width:900px){.dept-form.three{grid-template-columns:1fr}}
+
+
+    /* v13: 부서 전체 기본형 */
+    .dept-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 12px}
+    .dept-tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 11px;font-size:12px;font-weight:950;cursor:pointer;color:#334155}
+    .dept-tab.active{background:#111827;color:#fff;border-color:#111827}
+    .dept-two{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;align-items:start}
+    .dept-one{display:block}
+    .dept-subcard{border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px;margin-bottom:10px}
+    .dept-subcard h3{margin:0 0 9px;font-size:16px;letter-spacing:-.035em}
+    .dept-log-list{display:grid;gap:8px;max-height:360px;overflow:auto;padding-right:2px}
+    .dept-log-card{border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px 11px}
+    .dept-log-card.undone{opacity:.55;background:#f8fafc}
+    .dept-log-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+    .dept-log-title{font-size:14px;font-weight:1000;line-height:1.25}
+    .dept-log-meta{font-size:12px;color:#475569;font-weight:800;line-height:1.4;margin-top:4px}
+    .dept-log-action{font-size:11px;font-weight:1000;border-radius:999px;padding:4px 7px;background:#eef2ff;color:#1d4ed8;white-space:nowrap}
+    .dept-log-action.minus{background:var(--red-bg);color:var(--red)}
+    .dept-log-action.plus{background:var(--green-bg);color:var(--green)}
+    .dept-log-action.zero{background:#f1f5f9;color:#475569}
+    .dept-work-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .dept-work-card{border:1px solid var(--line);border-radius:14px;background:#fff;padding:11px}
+    .dept-work-card .title{font-size:14px;font-weight:1000;line-height:1.25}
+    .dept-work-card .meta{font-size:12px;color:#475569;font-weight:800;line-height:1.4;margin-top:5px}
+    .fine-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:8px}
+    .fine-quick{border:1px solid #fecaca;background:#fff;border-radius:12px;padding:9px 7px;font-size:12px;font-weight:1000;color:#991b1b;cursor:pointer;text-align:center}
+    .fine-quick.active{background:#fee2e2;border-color:#ef4444}
+    .fine-rule-list{display:grid;gap:8px;margin-top:10px}
+    .fine-rule-card{border:1px solid var(--line);background:#fff;border-radius:14px;padding:11px;text-align:left;cursor:pointer}
+    .fine-rule-card.active{background:#fee2e2;border-color:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.12)}
+    .fine-rule-card.hidden-rule{opacity:.55;background:#f8fafc}
+    .fine-rule-card .title{font-size:14px;font-weight:1100;line-height:1.25}
+    .fine-rule-card .meta{font-size:12px;font-weight:850;color:#475569;line-height:1.45;margin-top:4px}
+    .fine-rule-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:8px}
+    .court-student-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+    .court-student-card{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 7px;min-height:76px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+    .court-student-card.sel{background:#fee2e2;border-color:#ef4444;color:#7f1d1d;box-shadow:0 0 0 3px rgba(239,68,68,.12)}
+    .court-student-card .num{font-size:11px;font-weight:900;color:#64748b}
+    .court-student-card .name{font-size:15px;font-weight:1100;line-height:1.1}
+    .court-student-card .mark{font-size:11px;font-weight:1000;min-height:14px}
+    .my-fine-list{display:grid;gap:7px;overflow:auto;min-height:0}
+    .my-fine-card{border:1px solid #fecaca;background:#fff7f7;border-radius:13px;padding:9px 10px}
+    .my-fine-card.requested{border-color:#fde68a;background:#fffbeb}
+    .my-fine-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+    .my-fine-title{font-size:13px;font-weight:1000;line-height:1.25}
+    .my-fine-meta{font-size:11px;font-weight:850;color:#475569;line-height:1.35;margin-top:3px}
+    .fine-rule-form{display:grid;grid-template-columns:1fr .65fr .7fr .65fr;gap:8px}
+    .fine-rule-form label{display:grid;gap:5px;font-size:12px;font-weight:950;color:#475569}
+    .fine-rule-form input,.fine-rule-form select{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px;font-weight:850;background:#fff}
+    @media(max-width:900px){.fine-rule-form{grid-template-columns:1fr}.court-student-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    .dept-main-save{background:#111827!important;color:#fff!important;border-color:#111827!important}
+    .small-note{font-size:12px;font-weight:850;color:#64748b;line-height:1.45}
+    @media(max-width:980px){.dept-two{grid-template-columns:1fr}.fine-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dept-work-grid{grid-template-columns:1fr}}
+
+
+    /* v13.1: 교육부/통계청 퀘스트 학생카드 일괄 처리 */
+    .quest-batch-btn{margin-top:8px}
+    .quest-batch-overlay{position:fixed;inset:0;background:rgba(15,23,42,.48);z-index:9999;display:none;align-items:center;justify-content:center;padding:12px}
+    .quest-batch-overlay.on{display:flex}
+    .quest-batch-box{width:min(1120px,100%);max-height:94vh;background:#fff;border-radius:22px;box-shadow:0 28px 80px rgba(15,23,42,.25);display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+    .quest-batch-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .quest-batch-title{font-size:20px;font-weight:1100;letter-spacing:-.05em}
+    .quest-batch-sub{font-size:13px;font-weight:850;color:#64748b;line-height:1.45;margin-top:4px}
+    .quest-batch-close{border:1px solid var(--line);background:#fff;border-radius:999px;width:34px;height:34px;font-size:18px;font-weight:1000;cursor:pointer}
+    .quest-batch-body{overflow:auto;padding:14px 18px;background:#f8fafc}
+    .quest-batch-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
+    .quest-batch-stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px;text-align:center}
+    .quest-batch-stat .n{font-size:22px;font-weight:1100}
+    .quest-batch-stat .l{font-size:11px;font-weight:900;color:#64748b}
+    .quest-batch-tools{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+    .quest-batch-tool{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:1000;cursor:pointer}
+    .quest-batch-count{margin-left:auto;background:#111827;color:#fff;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:1000}
+    .quest-batch-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+    .quest-student-card{border:2px solid var(--line);background:#fff;border-radius:14px;min-height:82px;padding:9px 7px;cursor:pointer;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px;transition:.12s}
+    .quest-student-card.sel{border-color:#111827;box-shadow:0 0 0 3px rgba(17,24,39,.12)}
+    .quest-student-card.done{background:#dcfce7;border-color:#86efac}
+    .quest-student-card.req{background:#fef3c7;border-color:#fbbf24}
+    .quest-student-card.ret{background:#fff7ed;border-color:#fb923c}
+    .quest-student-card.miss{background:#fee2e2;border-color:#fca5a5}
+    .quest-student-card.none{background:#fff}
+    .quest-student-name{font-size:15px;font-weight:1100;line-height:1.1}
+    .quest-student-num{font-size:11px;font-weight:900;color:#64748b}
+    .quest-student-status{font-size:11px;font-weight:1000;color:#475569;line-height:1.2}
+    .quest-batch-action-panel{margin-top:12px;border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px;display:grid;grid-template-columns:1.25fr .75fr;gap:12px}
+    .quest-action-buttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+    .quest-action-btn{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:10px 7px;min-height:74px;font-size:12px;font-weight:1050;line-height:1.25;cursor:pointer}
+    .quest-action-btn.active{background:#111827;color:#fff;border-color:#111827}
+    .quest-action-btn.good.active{background:#16a34a;border-color:#16a34a}
+    .quest-action-btn.correct.active{background:#2563eb;border-color:#2563eb}
+    .quest-action-btn.miss.active{background:#dc2626;border-color:#dc2626}
+    .quest-action-btn.late.active{background:#d97706;border-color:#d97706}
+    .quest-action-btn.return.active{background:#64748b;border-color:#64748b}
+    .quest-preview{border:1px solid var(--line);background:#f8fafc;border-radius:14px;padding:11px;min-height:82px}
+    .quest-preview-title{font-size:11px;font-weight:1000;color:#64748b;letter-spacing:.04em;margin-bottom:5px}
+    .quest-preview-main{font-size:14px;font-weight:1050;line-height:1.45}
+    .quest-preview-sub{font-size:12px;font-weight:850;color:#64748b;line-height:1.45;margin-top:4px}
+    .quest-batch-foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;background:#fff}
+    .quest-batch-foot-info{flex:1;font-size:13px;font-weight:950;color:#475569}
+    .quest-batch-save{background:#111827!important;color:#fff!important;border-color:#111827!important}
+    @media(max-width:980px){.quest-batch-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.quest-batch-action-panel{grid-template-columns:1fr}.quest-action-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.quest-batch-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:640px){.quest-batch-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.quest-batch-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+    /* v13.2: 교사 관리자 */
+    .teacher-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+    #pageTeacher .card{height:100%;min-height:0;display:flex;flex-direction:column}
+    #teacherOverviewPanel,#teacherDepartmentPanel,#teacherGuidePanel{min-height:0;overflow:auto}
+    .teacher-tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:1000;cursor:pointer}
+    .teacher-tab.active{background:#111827;color:#fff;border-color:#111827}
+    .teacher-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+    .teacher-stat{border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px;text-align:center}
+    .teacher-stat .n{font-size:26px;font-weight:1100;letter-spacing:-.05em}
+    .teacher-stat .l{font-size:12px;font-weight:900;color:#64748b;margin-top:2px}
+    .teacher-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .teacher-panel{border:1px solid var(--line);background:#fff;border-radius:18px;padding:14px}
+    .teacher-panel h3{font-size:18px;margin:0 0 8px;letter-spacing:-.04em}
+    .teacher-preview-list{display:grid;gap:8px;max-height:380px;overflow:auto;padding-right:2px}
+    .teacher-preview-card{border:1px solid var(--line);background:#f8fafc;border-radius:14px;padding:11px}
+    .teacher-preview-card .title{font-size:15px;font-weight:1100;line-height:1.3}
+    .teacher-preview-card .meta{font-size:12px;font-weight:850;color:#475569;line-height:1.45;margin-top:5px}
+    .teacher-student-names{font-size:12px;font-weight:900;color:#334155;line-height:1.5;margin-top:6px}
+    .teacher-warn{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:900;line-height:1.5;margin-bottom:10px}
+    .teacher-action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .teacher-primary{background:#111827!important;color:#fff!important;border-color:#111827!important}
+    .teacher-danger{background:#dc2626!important;color:#fff!important;border-color:#dc2626!important}
+    .teacher-dept-toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 0 10px}
+    .teacher-dept-tabs{display:flex;gap:7px;flex-wrap:wrap}
+    .teacher-dept-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 11px;font-size:12px;font-weight:1000;cursor:pointer;color:#334155}
+    .teacher-dept-btn.active{background:#111827;color:#fff;border-color:#111827}
+    .teacher-dept-actions{display:flex;gap:7px;flex-wrap:wrap}
+    .teacher-dept-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}
+    .teacher-dept-count{border:1px solid var(--line);background:#f8fafc;border-radius:14px;padding:9px;text-align:center}
+    .teacher-dept-count .n{font-size:20px;font-weight:1100}
+    .teacher-dept-count .l{font-size:11px;font-weight:900;color:#64748b;margin-top:2px}
+    .teacher-dept-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+    .teacher-dept-card{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 8px;min-height:104px;cursor:pointer;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px}
+    .teacher-dept-card.active{border-color:#111827;background:#eff6ff;box-shadow:0 0 0 3px rgba(37,99,235,.10)}
+    .teacher-dept-card.inactive{opacity:.5;cursor:not-allowed;background:#f8fafc}
+    .teacher-dept-card .num{font-size:11px;font-weight:900;color:#64748b}
+    .teacher-dept-card .name{font-size:16px;font-weight:1100;line-height:1.1}
+    .teacher-dept-card .email{font-size:10px;font-weight:800;color:#64748b;line-height:1.2;word-break:break-all}
+    .teacher-dept-tags{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:3px}
+    .teacher-dept-tag{border-radius:999px;background:#eef2ff;color:#1d4ed8;padding:3px 6px;font-size:10px;font-weight:1000}
+    @media(max-width:1100px){.teacher-dept-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.teacher-dept-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:900px){.teacher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.teacher-two{grid-template-columns:1fr}.teacher-dept-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:640px){.teacher-dept-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.teacher-dept-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+    /* GitHub Pages 운영 보완 */
+    #pageDashboard .main{height:100%;min-height:0}
+    #pageDashboard .side{min-height:0;overflow:auto;align-content:start}
+    #pageDashboard .side .card{height:auto;flex:0 0 auto}
+    #pageDashboard .dashboard-students-card{height:100%}
+    .grade-list.compact{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+    .grade-compact-cell{min-width:0;text-align:center;border:1px solid var(--line);background:#f8fafc;border-radius:10px;padding:6px 3px}
+    .grade-compact-name{font-size:11px;font-weight:1000;white-space:nowrap}
+    .grade-compact-count{font-size:18px;font-weight:1100;line-height:1.1;margin-top:3px}
+    #pageDashboard .side .card{padding:10px 12px;border-radius:14px}
+    #pageDashboard .side .card h2{font-size:17px;margin-bottom:7px}
+    #pageDashboard .quest-list{max-height:300px}
+    #pageDashboard .quest{padding:8px 9px;border-radius:11px}
+    #pageDashboard .quest-title{font-size:13px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #pageDashboard .quest-meta{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .teacher-dept-card{min-height:84px}
+    .stats-date-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 10px}
+    .stats-date-card{border:1px solid var(--line);background:#fff;border-radius:11px;padding:7px 5px;cursor:pointer;text-align:left;min-height:66px}
+    .stats-date-card.active{background:#eff6ff;border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.10)}
+    .stats-date-card.no-school{background:#fff7ed;border-color:#fdba74}
+    .stats-date-card .d{font-size:12px;font-weight:1100}
+    .stats-date-card .s{font-size:11px;color:#475569;font-weight:850;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .stats-date-card .m{font-size:10px;color:#64748b;font-weight:850;margin-top:2px}
+    .stats-no-school-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .stats-no-school-item{border:1px solid #fdba74;background:#fff7ed;color:#9a3412;border-radius:999px;padding:5px 8px;font-size:11px;font-weight:950}
+    @media(max-width:1100px){.main{grid-template-columns:1fr}.stats-date-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(max-width:680px){.grade-list.compact,.stats-date-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <h1>청완 4-2 신용마을</h1>
+        <span id="viewerName" class="hero-name hidden"></span>
+        <p id="updatedText">Google 로그인 후 정보를 불러옵니다.</p>
+        <div id="userLine" class="user hidden"></div>
+        <div id="roleBadge" class="role-badge hidden"></div>
+      </div>
+      <div class="actions">
+        <button id="refreshBtn" class="btn secondary hidden">새로고침</button>
+        <button id="logoutBtn" class="btn danger hidden">로그아웃</button>
+      </div>
+    </header>
+
+    <section id="loginCard" class="login on">
+      <div>
+        <div class="login-title">Google 계정으로 로그인하세요</div>
+        <div class="login-sub">로그인 후 권한을 확인하고 알맞은 화면을 보여줍니다.</div>
+      </div>
+      <button id="loginBtn" class="btn">Google로 로그인</button>
+    </section>
+
+    <section id="waitCard" class="wait">
+      <div>
+        <div class="login-title">아직 등록되지 않은 계정입니다</div>
+        <div class="login-sub">선생님께 계정 등록을 요청하세요.</div>
+      </div>
+    </section>
+
+    <div id="status" class="status">대기 중입니다.</div>
+    <nav id="menu" class="menu"></nav>
+
+    <section id="pageDashboard" class="page">
+      <div class="main">
+        <aside class="side">
+          <section class="card">
+            <h2>등급 분포</h2>
+            <div id="gradeDistribution" class="grade-list"></div>
+          </section>
+          <section class="card">
+            <h2>오늘 학습</h2>
+            <div id="morningArea"></div>
+          </section>
+          <section class="card">
+            <h2>진행 중 퀘스트</h2>
+            <div id="questArea" class="quest-list"></div>
+          </section>
+          <section class="card">
+            <h2>벌금 상세</h2>
+            <div id="fineArea" class="fine-list"></div>
+          </section>
+        </aside>
+        <section class="card dashboard-students-card">
+          <h2>학생 현황</h2>
+          <div id="studentsGrid" class="student-grid"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="pageMy" class="page">
+      <div class="my-v12-layout">
+        <div class="my-left">
+          <section class="card">
+            <div id="myProfile"></div>
+          </section>
+
+          <section class="card">
+            <div class="section-title-line">
+              <h2 style="margin:0">이번 주 요일활동</h2>
+              <button id="morningSelectedBtn" class="btn small green-btn">선택한 요일활동 완료했어요 요청</button>
+            </div>
+            <div id="myMorning" class="quest-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="section-title-line">
+              <h2 style="margin:0">내 벌금 현황</h2>
+            </div>
+            <div id="myFines" class="my-fine-list"></div>
+          </section>
+        </div>
+
+        <section class="card my-quest-card">
+          <div class="request-bar">
+            <h2 style="margin:0">내 퀘스트</h2>
+            <button id="questSelectedBtn" class="btn small green-btn">선택한 퀘스트 다 했어요 요청</button>
+          </div>
+          <div id="myQuests" class="quest-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="pageRecords" class="page">
+      <div class="record-page-grid">
+        <section class="card record-card">
+          <div class="request-bar">
+            <h2 id="recordsPageTitle" style="margin:0">내 기록</h2>
+            <div class="actions">
+              <input id="recordSearchInput" class="record-search" type="search" placeholder="학생 이름, 미완료, 벌금, 담당자 검색" oninput="updateRecordSearch(this.value)">
+              <button id="undoSelectedBtn" class="btn small">선택한 기록 되돌리기 요청</button>
+            </div>
+          </div>
+          <div id="myRecordsPage" class="quest-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="pageBoard" class="page">
+      <section class="card">
+        <h2>전체 등급판</h2>
+        <div id="gradeBoard" class="student-grid"></div>
+      </section>
+    </section>
+
+    <section id="pageTeacher" class="page">
+      <section class="card">
+        <h2>교사 관리자</h2>
+        <div class="teacher-tabs">
+          <button class="teacher-tab active" data-teacher-tab="overview" onclick="switchTeacherTab('overview')">전체 현황</button>
+          <button class="teacher-tab" data-teacher-tab="departments" onclick="switchTeacherTab('departments')">부서 관리</button>
+          <button class="teacher-tab" data-teacher-tab="guide" onclick="switchTeacherTab('guide')">운영 원칙</button>
+        </div>
+
+        <div id="teacherOverviewPanel">
+          <div id="teacherOverviewStats" class="teacher-grid"></div>
+          <div class="teacher-two">
+            <div class="teacher-panel">
+              <h3>빠른 점검</h3>
+              <div id="teacherQuickCheck"></div>
+            </div>
+            <div class="teacher-panel">
+              <h3>다음 작업</h3>
+              <div class="line">부서 담당 학생을 지정하고, 부서 화면에서 실제 처리가 잘 보이는지 확인하세요.</div>
+              <div class="line">학생 화면은 계속 dashboard/current 중심으로 읽습니다.</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="teacherDepartmentPanel" class="hidden">
+          <div class="teacher-warn">
+            부서 담당 학생을 지정합니다. 저장하면 학생 계정의 부서 메뉴 권한이 바뀝니다.
+          </div>
+          <div id="teacherDepartmentManager"><div class="empty">부서 배정 정보를 불러오는 중입니다.</div></div>
+        </div>
+
+        <div id="teacherGuidePanel" class="hidden">
+          <div class="teacher-panel">
+            <h3>교사·부서 역할 구분</h3>
+            <div class="line"><b>부서</b>: 기한내 완료 +1, 확인 놓침 보정 +2, 기한후 완료 +1, 다시 해요 0 처리</div>
+            <div class="line"><b>시스템</b>: 기한 지난 미처리 자동 -1 처리</div>
+            <div class="line"><b>교사</b>: 전체 확인, 수정, 복구, 부서 배치, 동기화 관리</div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section id="pageDept" class="page">
+      <section class="card">
+        <h2 id="deptTitle">부서</h2>
+        <div id="deptSubMenu"></div>
+      </section>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp, query, where, getDocs, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAxgq-LoYefIkHV0p-NHa7xOvwbprqG7cw",
+      authDomain: "cheongwan-4-2-credit.firebaseapp.com",
+      projectId: "cheongwan-4-2-credit",
+      storageBucket: "cheongwan-4-2-credit.firebasestorage.app",
+      messagingSenderId: "564480303812",
+      appId: "1:564480303812:web:db5de893509c020f001f91",
+      measurementId: "G-60RK76N1G2"
+    };
+
+    const CLASS_ID = "2026-4-2";
+    const APPS_SCRIPT_WEB_APP_URL = "<?= webAppUrl ?>";
+    const DEPARTMENT_ACTION_URL_FALLBACK = "https://script.google.com/macros/s/AKfycbwaiVhYTDxHy8AZzF5AbJ-Nnq50GzUo9dL2jrJVpSistox5N9NzymChG5ROedBXe3GT/exec";
+    const DEPARTMENT_ACTION_URL = APPS_SCRIPT_WEB_APP_URL.startsWith("http")
+      ? APPS_SCRIPT_WEB_APP_URL
+      : DEPARTMENT_ACTION_URL_FALLBACK;
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+    const $ = id => document.getElementById(id);
+
+    let currentUser = null;
+    let currentProfile = null;
+    let dashboardData = null;
+    let currentStudent = null;
+    let myQuestCache = [];
+    let myLogsCache = [];
+    let myMorningCache = [];
+    let recordSearchText = "";
+    let ownPendingRequests = { requests: [], fineRequests: [], undoRequests: [] };
+    const pendingWebActions = new Map();
+
+    const deptLabels = {
+      statisticsOffice: "통계청",
+      educationDept: "교육부",
+      courtDept: "사법부",
+      adminDept: "행정부",
+      taxDept: "국세청"
+    };
+    const defaultFineRulesClient = [
+      { id:"FR_NOISE", name:"소란죄", amount:500, calcType:"fixed", unitAmount:0, sortOrder:10, status:"사용", active:true, note:"기본 벌금" },
+      { id:"FR_PARKING", name:"주차위반", amount:500, calcType:"fixed", unitAmount:0, sortOrder:20, status:"사용", active:true, note:"기본 벌금" },
+      { id:"FR_TRASH", name:"쓰레기 무단투기", amount:500, calcType:"fixed", unitAmount:0, sortOrder:30, status:"사용", active:true, note:"기본 벌금" },
+      { id:"FR_SPEED", name:"과속", amount:500, calcType:"fixed", unitAmount:0, sortOrder:40, status:"사용", active:true, note:"기본 벌금" },
+      { id:"FR_BAD_WORD", name:"욕설", amount:2500, calcType:"fixed", unitAmount:0, sortOrder:50, status:"사용", active:true, note:"기본 벌금" },
+      { id:"FR_DEFAME", name:"명예훼손", amount:2500, calcType:"fixed", unitAmount:0, sortOrder:60, status:"사용", active:true, note:"기본 벌금" },
+      { id:"FR_VIOLENCE", name:"폭행죄", amount:5000, calcType:"fixed", unitAmount:0, sortOrder:70, status:"사용", active:true, note:"기본 벌금" },
+      { id:"FR_ETC", name:"기타", amount:500, calcType:"fixed", unitAmount:0, sortOrder:80, status:"사용", active:true, note:"기타 벌금" }
+    ];
+    const assignableDepartments = ["educationDept", "statisticsOffice", "courtDept", "taxDept", "adminDept"];
+
+    $("loginBtn").addEventListener("click", async () => {
+      try { setStatus("Google 로그인 창을 여는 중입니다."); await signInWithPopup(auth, provider); }
+      catch (e) { setStatus("로그인 실패: " + readableError(e), "err"); }
+    });
+    $("logoutBtn").addEventListener("click", () => signOut(auth));
+    $("refreshBtn").addEventListener("click", () => loadAll(currentUser));
+    $("questSelectedBtn").addEventListener("click", requestQuestSelected);
+    $("morningSelectedBtn").addEventListener("click", requestMorningSelected);
+    $("undoSelectedBtn").addEventListener("click", requestUndoSelected);
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) {
+        currentUser = null; currentProfile = null; dashboardData = null; currentStudent = null;
+        $("loginCard").classList.add("on");
+        $("waitCard").classList.remove("on");
+        $("menu").classList.remove("on");
+        $("refreshBtn").classList.add("hidden");
+        $("logoutBtn").classList.add("hidden");
+        $("viewerName").classList.add("hidden");
+        $("viewerName").textContent = "";
+        $("userLine").classList.add("hidden");
+        $("roleBadge").classList.add("hidden");
+        $("updatedText").textContent = "";
+        $("updatedText").classList.add("hidden");
+        hidePages();
+        setStatus("");
+        return;
+      }
+      currentUser = user;
+      $("loginCard").classList.remove("on");
+      $("refreshBtn").classList.remove("hidden");
+      $("logoutBtn").classList.remove("hidden");
+      $("userLine").classList.add("hidden");
+      $("roleBadge").classList.add("hidden");
+      $("updatedText").classList.add("hidden");
+      await loadAll(user);
+    });
+
+    async function loadAll(user){
+      try{
+        setStatus("권한과 현황판을 불러오는 중입니다.");
+
+        // 1순위: users/{uid} 권한 문서 확인
+        const userSnap = await getDoc(doc(db, "users", user.uid));
+
+        if(userSnap.exists()){
+          currentProfile = normalizeUserProfile(userSnap.data(), user);
+        } else {
+          // 2순위: 기존 emailIndex 연결표로 학생 확인
+          const emailId = emailToIndexId(user.email || "");
+          const emailSnap = await getDoc(doc(db, "classes", CLASS_ID, "emailIndex", emailId));
+
+          if(emailSnap.exists()){
+            currentProfile = normalizeEmailIndexProfile(emailSnap.data(), user);
+          } else {
+            currentProfile = null;
+            $("waitCard").classList.add("on");
+            $("menu").classList.remove("on");
+            $("roleBadge").classList.add("hidden");
+            hidePages();
+            setStatus("등록되지 않은 계정입니다.", "err");
+            return;
+          }
+        }
+
+        if(currentProfile.active !== true){
+          $("waitCard").classList.add("on");
+          $("menu").classList.remove("on");
+          hidePages();
+          setStatus("비활성화된 계정입니다.", "err");
+          return;
+        }
+
+        $("waitCard").classList.remove("on");
+        const dashSnap = await getDoc(doc(db, "classes", CLASS_ID, "dashboard", "current"));
+        if(!dashSnap.exists()){
+          setStatus("dashboard/current 문서가 없습니다.", "err");
+          return;
+        }
+        dashboardData = dashSnap.data();
+        currentStudent = findCurrentStudent(user, currentProfile, dashboardData);
+        ownPendingRequests = await loadOwnPendingRequests();
+
+        updateHeaderIdentity();
+
+        buildMenu();
+        renderAll();
+
+        if(currentProfile.role === "teacher") showPage("dashboard");
+        else showPage("my");
+
+        setStatus("권한 확인 완료", "ok");
+        setTimeout(()=>setStatus(""), 1000);
+      }catch(e){
+        setStatus("불러오지 못했습니다: " + readableError(e), "err");
+      }
+    }
+
+    function updateHeaderIdentity(){
+      const isTeacher = currentProfile?.role === "teacher";
+      const name = isTeacher
+        ? (currentProfile?.name || currentProfile?.studentName || "교사")
+        : (currentStudent?.name || currentProfile?.studentName || currentProfile?.name || "학생");
+
+      $("viewerName").textContent = name ? `· ${name}` : "";
+      $("viewerName").classList.toggle("hidden", !name);
+      $("updatedText").classList.add("hidden");
+      $("userLine").classList.add("hidden");
+      $("roleBadge").classList.add("hidden");
+    }
+
+    function emailToIndexId(email){
+      return String(email || "")
+        .toLowerCase()
+        .replaceAll("@", "_at_")
+        .replaceAll(".", "_dot_");
+    }
+
+    function normalizeUserProfile(data, user){
+      return {
+        uid: user.uid,
+        active: data.active === true,
+        classId: data.classId || CLASS_ID,
+        email: data.email || user.email || "",
+        name: data.name || data.studentName || user.displayName || "",
+        role: data.role || "student",
+        studentId: data.studentId || "",
+        number: data.number || data.num || null,
+        studentName: data.studentName || data.name || "",
+        departments: Array.isArray(data.departments) ? data.departments : []
+      };
+    }
+
+    function normalizeEmailIndexProfile(data, user){
+      return {
+        uid: user.uid,
+        active: data.active === true,
+        classId: data.classId || CLASS_ID,
+        email: data.email || user.email || "",
+        name: data.name || data.studentName || user.displayName || "",
+        role: data.role || "student",
+        studentId: data.studentId || "",
+        number: data.number || data.num || null,
+        studentName: data.studentName || data.name || "",
+        departments: Array.isArray(data.departments) ? data.departments : []
+      };
+    }
+
+    async function loadOwnPendingRequests(){
+      const empty = { requests: [], fineRequests: [], undoRequests: [] };
+
+      if(!currentProfile?.email) return empty;
+
+      try{
+        const result = { requests: [], fineRequests: [], undoRequests: [] };
+        for(const colName of ["requests", "fineRequests", "undoRequests"]){
+          const qRef = query(
+            collection(db, "classes", CLASS_ID, colName),
+            where("email", "==", currentProfile.email),
+            where("status", "==", "부서에서 확인중")
+          );
+          const snap = await getDocs(qRef);
+          result[colName] = snap.docs.map(d => ({
+            id: d.id,
+            collectionName: colName,
+            ...d.data()
+          }));
+        }
+        return result;
+      }catch(e){
+        console.warn("내 요청 읽기 실패", e);
+        return empty;
+      }
+    }
+
+    function findPendingRequest(kind, item){
+      const list = ownPendingRequests.requests || [];
+
+      if(kind === "quest"){
+        return list.find(r =>
+          r.type === "questDone" &&
+          String(r.questId || "") === String(item.questId || item.id || "")
+        ) || null;
+      }
+
+      if(kind === "morning"){
+        return list.find(r =>
+          r.type === "morningDone" &&
+          String(r.date || "") === String(item.date || "") &&
+          String(r.subject || "") === String(item.subject || "")
+        ) || null;
+      }
+
+      return null;
+    }
+
+    function findPendingUndo(log){
+      const list = ownPendingRequests.undoRequests || [];
+      return list.find(r => {
+        const sameId = r.logId && log.logId && String(r.logId) === String(log.logId);
+        const sameFallback = !r.logId && !log.logId &&
+          String(r.logDate || "") === String(log.date || "") &&
+          String(r.logType || "") === String(log.type || "");
+        return sameId || sameFallback;
+      }) || null;
+    }
+
+    function buildMenu(){
+      const items = [];
+      const isTeacher = currentProfile?.role === "teacher";
+      const depts = Array.isArray(currentProfile?.departments) ? currentProfile.departments : [];
+
+      if(isTeacher){
+        items.push(["dashboard","전체 현황판"]);
+        items.push(["board","전체 등급판"]);
+        items.push(["records","전체 기록"]);
+        items.push(["deptRoot","부서"]);
+        items.push(["teacher","교사 관리자"]);
+      } else {
+        items.push(["my","내 화면"]);
+        items.push(["board","전체 등급판"]);
+        items.push(["records","내 기록"]);
+        if(depts.length){
+          items.push(["deptRoot","부서"]);
+        }
+      }
+
+      $("menu").innerHTML = items.map(([key,label]) => `<button class="menu-btn" data-page="${key}">${label}</button>`).join("");
+      $("menu").classList.add("on");
+      document.querySelectorAll(".menu-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.page;
+          if(key === "deptRoot") showDeptRoot();
+          else showPage(key);
+        });
+      });
+    }
+
+    function renderAll(){
+      renderDashboard(dashboardData);
+      renderMy(dashboardData);
+      renderGradeBoard(dashboardData);
+      renderRecordsPage(dashboardData);
+      renderTeacherPanel();
+    }
+
+    function renderDashboard(data){
+      const students = Array.isArray(data.students) ? data.students : [];
+      const quests = Array.isArray(data.activeQuests) ? data.activeQuests : [];
+      const fines = Array.isArray(data.fineItems) ? data.fineItems : [];
+      renderGradeDistribution(data.gradeDistribution, students);
+      renderMorning(data.morningSummary || {});
+      renderQuests("questArea", quests);
+      renderFines(fines);
+      $("studentsGrid").innerHTML = sortedStudents(students).map(s => `<div class="student">${studentHtml(s)}</div>`).join("");
+    }
+
+    function renderMy(data){
+      if(!currentStudent){
+        $("myProfile").innerHTML = `<div class="empty">이 계정과 연결된 학생 정보를 찾지 못했습니다. 교사 계정이면 정상입니다.</div>`;
+        $("myMorning").innerHTML = `<div class="empty">학생 연결 후 표시됩니다.</div>`;
+        $("myQuests").innerHTML = `<div class="empty">학생 연결 후 표시됩니다.</div>`;
+        $("myFines").innerHTML = `<div class="empty">학생 연결 후 표시됩니다.</div>`;
+        $("myRecordsPage").innerHTML = `<div class="empty">학생 연결 후 표시됩니다.</div>`;
+        return;
+      }
+
+      renderPrettyProfile(data);
+      renderWeeklyMorning(data);
+      renderMyQuestsV12(data);
+      renderMyFines(data);
+    }
+
+    function renderPrettyProfile(data){
+      const g = gradeInfo(currentStudent.grade);
+      const wc = (data.weeklyChanges || []).find(w => w.studentId === currentStudent.studentId || w.name === currentStudent.name);
+      const diffText = safe(wc?.weeklyDiffText || num(wc?.weeklyDiff || 0));
+      const diffNum = Number(String(diffText).replace("+",""));
+      const msg = diffNum > 0
+        ? "이번 주 많이 성장했어요!"
+        : diffNum < 0
+          ? "조금 내려갔지만 다시 올라갈 수 있어요."
+          : "이번 주는 안정적으로 유지하고 있어요.";
+
+      $("myProfile").innerHTML = `
+        <div class="profile-compact">
+          <div class="profile-main-row">
+            <div>
+              <div class="profile-grade ${g.cls}">${g.emoji} ${g.name} 등급</div>
+            </div>
+            <div class="profile-score">
+              <div class="num">${num(currentStudent.adjusted)}</div>
+              <div class="label">환산점수</div>
+            </div>
+          </div>
+
+          <div class="profile-growth">
+            <div class="diff">${diffText}</div>
+            <div class="text">
+              <span class="label">이번 주 성장</span>
+              ${safe(wc?.trendText || msg)}
+            </div>
+          </div>
+
+          <div class="profile-metrics">
+            <div class="profile-metric"><div class="n">${num(currentStudent.score)}</div><div class="l">원점수</div></div>
+            <div class="profile-metric"><div class="n">${num(currentStudent.fineCount)}</div><div class="l">벌금</div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWeeklyMorning(data){
+      myMorningCache = (data.weeklyMorningStatus || [])
+        .filter(m => m.studentId === currentStudent.studentId || m.name === currentStudent.name)
+        .sort((a,b) => Number(a.priority || 99) - Number(b.priority || 99) || Number(a.dayIndex || 9) - Number(b.dayIndex || 9));
+
+      if(!myMorningCache.length){
+        $("myMorning").innerHTML = `<div class="empty">이번 주 요일활동 자료가 없습니다.</div>`;
+        return;
+      }
+
+      const groups = classifyTasks(myMorningCache, "morning");
+      $("myMorning").innerHTML = [
+        renderTaskGroup("기한이 지났지만 해야 해요", groups.overdue, "overdue", "morning"),
+        renderTaskGroup("아직 기한이 남았어요", groups.open, "open", "morning"),
+        renderTaskGroup("다시 해야 해요", groups.returned.concat(groups.hold), "open", "morning"),
+        renderDoneDetails("부서 확인을 기다리는 요청 보기", groups.requested, "morning"),
+        renderDoneDetails("완료한 요일활동 보기", groups.done, "morning")
+      ].join("") || `<div class="empty">이번 주에 해야 할 요일활동이 없습니다.</div>`;
+    }
+
+    function renderMyQuestsV12(data){
+      myQuestCache = (data.studentQuestStatus || [])
+        .filter(q => q.studentId === currentStudent.studentId || q.name === currentStudent.name)
+        .sort((a,b) => Number(a.priority || 99) - Number(b.priority || 99))
+        .slice(0, 30);
+
+      if(!myQuestCache.length){
+        $("myQuests").innerHTML = `<div class="empty">내 퀘스트가 없습니다.</div>`;
+        return;
+      }
+
+      const groups = classifyTasks(myQuestCache, "quest");
+      $("myQuests").innerHTML = [
+        renderTaskGroup("기한이 지났지만 해야 해요", groups.overdue, "overdue", "quest"),
+        renderTaskGroup("아직 기한이 남았어요", groups.open, "open", "quest"),
+        renderTaskGroup("다시 해야 해요", groups.returned.concat(groups.hold), "open", "quest"),
+        renderDoneDetails("부서 확인을 기다리는 요청 보기", groups.requested, "quest"),
+        renderDoneDetails("완료한 퀘스트 보기", groups.done, "quest")
+      ].join("") || `<div class="empty">보여줄 퀘스트가 없습니다.</div>`;
+    }
+
+    function renderMyFines(data){
+      if(!currentStudent){
+        $("myFines").innerHTML = `<div class="empty">학생 연결 후 표시됩니다.</div>`;
+        return;
+      }
+
+      const items = (data.fineItems || [])
+        .filter(f => sameStudentFine(f, currentStudent))
+        .filter(f => !isFineDoneStatus(f.status))
+        .sort((a,b) => finePriority(a.status) - finePriority(b.status) || String(b.dateFull || b.date).localeCompare(String(a.dateFull || a.date)))
+        .slice(0, 8);
+
+      if(!items.length){
+        $("myFines").innerHTML = `<div class="empty">처리할 벌금이 없습니다.</div>`;
+        return;
+      }
+
+      $("myFines").innerHTML = items.map(f => {
+        const status = String(f.status || "처리필요");
+        const requested = status.includes("확인") || status.includes("요청") || status.includes("기다");
+        const canRequest = !requested && !isFineDoneStatus(status);
+        return `
+          <article class="my-fine-card ${requested ? "requested" : ""}">
+            <div class="my-fine-top">
+              <div>
+                <div class="my-fine-title">${safe(f.reason || f.type || "벌금")} · ${num(f.amount || 0)}진</div>
+                <div class="my-fine-meta">상태: ${safe(status)} · ${safe(f.dateFull || f.date || "")}</div>
+              </div>
+              ${canRequest ? `<button class="btn small green-btn" onclick="requestFineProcessFromMy('${safe(f.fineId || f.id || "")}')">처리 완료 요청</button>` : `<span class="pill yellow">국세청 확인 중</span>`}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function classifyTasks(items, kind){
+      const groups = {overdue:[], open:[], requested:[], returned:[], hold:[], done:[], other:[]};
+
+      items.forEach((item, idx) => {
+        const status = String(item.statusText || item.status || "");
+        const pending = findPendingRequest(kind, item);
+        const pastDue = isTaskPastDue(item);
+
+        if(pending || status.includes("완료요청") || status.includes("확인중")){
+          groups.requested.push({...item, __idx:idx, __pending:pending});
+        } else if(status.includes("완료됨") || status === "완료" || item.status === "완료"){
+          groups.done.push({...item, __idx:idx});
+        } else if(status.includes("다시") || status.includes("돌려")){
+          groups.returned.push({...item, __idx:idx});
+        } else if(status.includes("기다") || status.includes("보류")){
+          groups.hold.push({...item, __idx:idx});
+        } else if(pastDue || status.includes("기한 지남") || status.includes("제출기한 지남")){
+          groups.overdue.push({...item, __idx:idx, isPastDue:true});
+        } else if(item.canRequest === true || status.includes("미완료") || status === ""){
+          groups.open.push({...item, __idx:idx});
+        } else {
+          groups.other.push({...item, __idx:idx});
+        }
+      });
+
+      return groups;
+    }
+
+    function isTaskPastDue(item){
+      if(item.isPastDue === true) return true;
+
+      const dateValue = item.deadline || item.deadlineAt || item.dueAt || "";
+      const textValue = item.deadlineText || "";
+
+      let d = null;
+
+      if(dateValue){
+        d = new Date(dateValue);
+      }
+
+      if((!d || isNaN(d.getTime())) && textValue){
+        const m = String(textValue).match(/(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
+        if(m){
+          const now = new Date();
+          d = new Date(
+            now.getFullYear(),
+            Number(m[1]) - 1,
+            Number(m[2]),
+            Number(m[3] || 23),
+            Number(m[4] || 59),
+            59
+          );
+        }
+      }
+
+      if(!d || isNaN(d.getTime())) return false;
+      return d.getTime() < Date.now();
+    }
+
+    function renderTaskGroup(title, items, tone, kind){
+      if(!items.length) return "";
+      return `<section class="group-block">
+        <div class="group-head ${tone}"><span>${title}</span><span>${items.length}개</span></div>
+        <div class="group-body">${items.map(item => renderTaskItem(item, kind)).join("")}</div>
+      </section>`;
+    }
+
+    function renderDoneDetails(title, items, kind){
+      if(!items.length) return "";
+      const isDoneBox = String(title).includes("완료한");
+      return `<details class="complete-box">
+        <summary>${title} · ${items.length}개</summary>
+        <div class="group-body">${items.map(item => renderTaskItem(item, kind, isDoneBox)).join("")}</div>
+      </details>`;
+    }
+
+    function renderTaskItem(item, kind, compact=false){
+      const pending = item.__pending || findPendingRequest(kind, item);
+      const canSelect = !pending && item.canRequest !== false && !String(item.statusText || "").includes("완료됨");
+      const idx = item.__idx;
+      const title = kind === "morning"
+        ? `${safe(item.dayName || "")} ${safe(item.subject || "요일활동")}`
+        : safe(item.questTitle || item.title || "퀘스트");
+      const meta = kind === "morning"
+        ? `${safe(item.statusText || "")} · ${safe(item.deadlineText || "")}`
+        : `${safe(item.statusText || item.status || "")} · 마감 ${safe(item.deadlineText || "")}`;
+      const checkClass = kind === "morning" ? "morning-check" : "quest-check";
+
+      return `<article class="task-item">
+        <div class="quest-top">
+          <label class="check-row" style="flex:1">
+            <input type="checkbox" class="${checkClass}" data-idx="${idx}" ${canSelect ? "" : "disabled"}>
+            <span style="width:100%">
+              <div class="task-title">${title}</div>
+              <div class="task-meta">${meta}</div>
+            </span>
+          </label>
+          <div class="task-actions">
+            ${pending ? `<span class="pill yellow">확인 기다리는 중</span><button class="btn small cancel-btn" onclick="cancelRequest('${pending.collectionName}','${pending.id}','${kind}')">다시 취소할래요</button><div class="pending-note">아직 점수 반영 전이에요</div>` : ""}
+            ${!pending && canSelect ? `<span class="pill green">완료요청 선택</span>` : ""}
+            ${compact ? `<span class="pill">완료됨</span>` : ""}
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function renderGradeBoard(data){
+      const wcByName = {};
+      (data.weeklyChanges || []).forEach(w => { wcByName[w.name] = w; });
+      $("gradeBoard").innerHTML = sortedStudents(data.students || []).map(s => {
+        const g = gradeInfo(s.grade);
+        const w = wcByName[s.name];
+        return `<div class="student">
+          <div class="student-head">
+            <div><div class="student-no">${safe(s.num)}.</div><div class="student-name">${safe(s.name)}</div></div>
+            <span class="grade-pill ${g.cls}">${g.emoji} ${g.name}</span>
+          </div>
+          <div class="score-row">
+            <div class="score"><div class="score-num">${num(s.adjusted)}</div><div class="score-label">환산</div></div>
+            <div class="score"><div class="score-num">${safe(w?.weeklyDiffText || "0")}</div><div class="score-label">이번 주</div></div>
+            <div class="score"><div class="score-num">${g.emoji}</div><div class="score-label">등급</div></div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderRecordsPage(data){
+      const isTeacher = currentProfile?.role === "teacher";
+      const titleEl = $("recordsPageTitle");
+      const undoBtn = $("undoSelectedBtn");
+      const searchInput = $("recordSearchInput");
+
+      if(titleEl) titleEl.textContent = isTeacher ? "전체 기록" : "내 기록";
+      if(undoBtn) undoBtn.classList.toggle("hidden", isTeacher);
+      if(searchInput && searchInput.value !== recordSearchText) searchInput.value = recordSearchText;
+
+      if(isTeacher){
+        myLogsCache = (data.recentLogs || []);
+        const all = myLogsCache.map((l, idx)=>({...l, __idx:idx, __teacher:true}));
+        $("myRecordsPage").innerHTML = renderRecordSection("전체 기록", all);
+        return;
+      }
+
+      if(!currentStudent){
+        $("myRecordsPage").innerHTML = `<div class="empty">학생 연결 후 표시됩니다.</div>`;
+        return;
+      }
+
+      myLogsCache = (data.recentLogs || [])
+        .filter(l => l.studentId === currentStudent.studentId || l.name === currentStudent.name);
+
+      if(!myLogsCache.length){
+        $("myRecordsPage").innerHTML = `<div class="empty">내 기록이 없습니다.</div>`;
+        return;
+      }
+
+      const all = myLogsCache.map((l, idx)=>({...l, __idx:idx}));
+      $("myRecordsPage").innerHTML = renderRecordSection("전체 기록", all);
+    }
+
+    function renderRecordSection(title, logs){
+      const filtered = logs.filter(recordMatchesSearch);
+      const emptyText = logs.length && recordSearchText.trim()
+        ? "검색 결과가 없습니다."
+        : "기록이 없습니다.";
+      return `<section class="group-block record-all-block">
+        <div class="group-head"><span>${title}</span><span>${filtered.length}${filtered.length === logs.length ? "" : ` / ${logs.length}`}건</span></div>
+        <div class="group-body">${filtered.length ? filtered.map(renderRecordItem).join("") : `<div class="empty">${emptyText}</div>`}</div>
+      </section>`;
+    }
+
+    function recordMatchesSearch(log){
+      const queryParts = recordSearchText.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if(!queryParts.length) return true;
+      const searchableText = [
+        log?.name,
+        log?.studentId,
+        log?.num,
+        log?.date,
+        log?.dateText,
+        log?.type,
+        log?.score,
+        log?.scoreText,
+        log?.reason,
+        log?.manager,
+        log?.relatedId
+      ].map(v => String(v ?? "").toLowerCase()).join(" ");
+      return queryParts.every(part => searchableText.includes(part));
+    }
+
+    function updateRecordSearch(value){
+      recordSearchText = String(value || "");
+      renderRecordsPage(dashboardData || {});
+    }
+
+    function renderRecordItem(log){
+      const teacherView = log.__teacher === true;
+      const pending = teacherView ? null : findPendingUndo(log);
+      return `<article class="task-item">
+        <label class="check-row">
+          ${teacherView ? "" : `<input type="checkbox" class="undo-check" data-idx="${log.__idx}" ${pending || log.canUndoRequest === false ? "disabled" : ""}>`}
+          <span style="width:100%">
+            <div class="task-title">${safe(log.dateText || log.date)} · ${teacherView ? `${safe(log.name || "")} · ` : ""}${safe(log.type)} ${safe(log.scoreText || log.score || "")}</div>
+            <div class="task-meta">${safe(log.reason || "")}<br>담당: ${safe(log.manager || "")}</div>
+            ${pending ? `<div class="task-actions"><span class="pill yellow">확인 기다리는 중</span><button class="btn small cancel-btn" onclick="cancelRequest('${pending.collectionName}','${pending.id}','undo')">다시 취소할래요</button></div>` : ""}
+          </span>
+        </label>
+      </article>`;
+    }
+
+    async function requestQuestSelected(){
+      if(!currentStudent || !currentProfile) return;
+      const checks = Array.from(document.querySelectorAll(".quest-check:checked"));
+      if(!checks.length){ setStatus("다 했어요 요청할 퀘스트를 먼저 선택하세요.", "err"); return; }
+      const btn = $("questSelectedBtn");
+
+      try{
+        btn.disabled = true;
+        setStatus("선택한 퀘스트 다 했어요 요청을 저장하는 중입니다.");
+
+        for(const check of checks){
+          const q = myQuestCache[Number(check.dataset.idx)];
+          if(!q || findPendingRequest("quest", q)) continue;
+
+          const ref = await addDoc(collection(db, "classes", CLASS_ID, "requests"), {
+            type:"questDone",
+            classId:CLASS_ID,
+            email:currentProfile.email,
+            emailId: currentProfile.emailId || emailToIndexId(currentProfile.email || ""),
+            studentId:currentStudent.studentId,
+            studentName:currentStudent.name,
+            num:currentStudent.num,
+            questId:q.questId || "",
+            questTitle:q.questTitle || "",
+            status:"부서에서 확인중",
+            createdAt:serverTimestamp(),
+            createdAtText:nowText()
+          });
+
+          ownPendingRequests.requests.push({
+            id: ref.id,
+            collectionName: "requests",
+            type: "questDone",
+            questId: q.questId || "",
+            questTitle: q.questTitle || "",
+            status: "부서에서 확인중"
+          });
+        }
+
+        renderMyQuestsV12(dashboardData);
+        setStatus(`다 했어요 요청 ${checks.length}건이 저장되었습니다. 완료요청함으로 표시했습니다.`, "ok");
+      }catch(e){
+        setStatus("요청 저장 실패: " + readableError(e), "err");
+      }finally{
+        btn.disabled = false;
+      }
+    }
+
+    async function requestMorningSelected(){
+      if(!currentStudent || !currentProfile) return;
+      const checks = Array.from(document.querySelectorAll(".morning-check:checked"));
+      if(!checks.length){ setStatus("완료 요청할 요일활동을 먼저 선택하세요.", "err"); return; }
+      const btn = $("morningSelectedBtn");
+
+      try{
+        btn.disabled = true;
+        setStatus("선택한 요일활동 완료 요청을 저장하는 중입니다.");
+
+        for(const check of checks){
+          const item = myMorningCache[Number(check.dataset.idx)];
+          if(!item || findPendingRequest("morning", item)) continue;
+
+          const ref = await addDoc(collection(db, "classes", CLASS_ID, "requests"), {
+            type:"morningDone",
+            classId:CLASS_ID,
+            email:currentProfile.email,
+            emailId: currentProfile.emailId || emailToIndexId(currentProfile.email || ""),
+            studentId:currentStudent.studentId,
+            studentName:currentStudent.name,
+            num:currentStudent.num,
+            date:item.date || "",
+            subject:item.subject || "",
+            status:"부서에서 확인중",
+            createdAt:serverTimestamp(),
+            createdAtText:nowText()
+          });
+
+          ownPendingRequests.requests.push({
+            id: ref.id,
+            collectionName: "requests",
+            type: "morningDone",
+            date: item.date || "",
+            subject: item.subject || "",
+            status: "부서에서 확인중"
+          });
+        }
+
+        renderWeeklyMorning(dashboardData);
+        setStatus(`요일활동 완료 요청 ${checks.length}건이 저장되었습니다. 완료요청함으로 표시했습니다.`, "ok");
+      }catch(e){
+        setStatus("요일활동 요청 저장 실패: " + readableError(e), "err");
+      }finally{
+        btn.disabled = false;
+      }
+    }
+
+    async function requestMorningDone(){
+      if(!currentStudent || !currentProfile) return;
+      const btn = $("morningDoneBtn");
+      try{
+        if(btn) btn.disabled = true;
+        setStatus("요일활동 완료 요청을 저장하는 중입니다.");
+
+        const m = dashboardData.morningSummary || {};
+        await addDoc(collection(db, "classes", CLASS_ID, "requests"), {
+          type:"morningDone",
+          classId:CLASS_ID,
+          email:currentProfile.email,
+          emailId: currentProfile.emailId || emailToIndexId(currentProfile.email || ""),
+          studentId:currentStudent.studentId,
+          studentName:currentStudent.name,
+          num:currentStudent.num,
+          subject:m.subject || "",
+          date:m.date || "",
+          status:"부서에서 확인중",
+          createdAt:serverTimestamp(),
+          createdAtText:nowText()
+        });
+
+        if(btn) btn.textContent = "완료요청함";
+        setStatus("요일활동 완료 요청이 저장되었습니다. 완료요청함으로 표시했습니다.", "ok");
+      }catch(e){
+        if(btn) btn.disabled = false;
+        setStatus("요일활동 요청 저장 실패: " + readableError(e), "err");
+      }
+    }
+
+    async function requestFineProcessFromMy(fineId){
+      if(!currentStudent || !currentProfile) return;
+      if(!fineId){ setStatus("벌금 기록 ID를 찾지 못했습니다.", "err"); return; }
+
+      const ok = confirm("이 벌금을 처리 완료했다고 국세청에 확인 요청할까요?");
+      if(!ok) return;
+
+      try{
+        setStatus("벌금 처리 완료 요청을 보내는 중입니다.");
+        await postAppsScriptAction({
+          action: "requestFineProcess",
+          studentName: currentStudent.name,
+          name: currentStudent.name,
+          fineIds: [fineId],
+          manager: currentStudent.name || currentProfile.studentName || "학생"
+        });
+
+        (dashboardData.fineItems || []).forEach(f => {
+          if(String(f.fineId || f.id || "") === String(fineId)){
+            f.status = "부서에서 확인중";
+          }
+        });
+        renderMyFines(dashboardData);
+        setStatus("국세청 확인 요청을 보냈습니다.", "ok");
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        await loadAll(currentUser);
+      }catch(e){
+        setStatus("벌금 처리 요청 실패: " + readableError(e), "err");
+      }
+    }
+
+    async function requestUndoSelected(){
+      if(!currentStudent || !currentProfile) return;
+      const checks = Array.from(document.querySelectorAll(".undo-check:checked"));
+      if(!checks.length){ setStatus("되돌리기 요청할 기록을 먼저 선택하세요.", "err"); return; }
+
+      const reason = prompt("되돌리기 요청 이유를 입력하세요.", "기록을 다시 확인해주세요.");
+      if(reason === null) return;
+
+      const btn = $("undoSelectedBtn");
+      try{
+        btn.disabled = true;
+        setStatus("선택한 기록 되돌리기 요청을 저장하는 중입니다.");
+
+        for(const check of checks){
+          const log = myLogsCache[Number(check.dataset.idx)];
+          if(!log || findPendingUndo(log)) continue;
+
+          const ref = await addDoc(collection(db, "classes", CLASS_ID, "undoRequests"), {
+            type:"undoLog",
+            classId:CLASS_ID,
+            email:currentProfile.email,
+            emailId: currentProfile.emailId || emailToIndexId(currentProfile.email || ""),
+            studentId:currentStudent.studentId,
+            studentName:currentStudent.name,
+            num:currentStudent.num,
+            logId:log.logId || "",
+            logDate:log.date || "",
+            logDateText:log.dateText || "",
+            logType:log.type || "",
+            logScore:num(log.score),
+            logScoreText:log.scoreText || "",
+            logReason:log.reason || "",
+            logManager:log.manager || "",
+            requestReason:reason || "기록을 다시 확인해주세요.",
+            status:"부서에서 확인중",
+            createdAt:serverTimestamp(),
+            createdAtText:nowText()
+          });
+
+          ownPendingRequests.undoRequests.push({
+            id: ref.id,
+            collectionName: "undoRequests",
+            type: "undoLog",
+            logId: log.logId || "",
+            logDate: log.date || "",
+            status: "부서에서 확인중"
+          });
+        }
+
+        renderRecordsPage(dashboardData);
+        setStatus(`되돌리기 요청 ${checks.length}건이 저장되었습니다.`, "ok");
+      }catch(e){
+        setStatus("되돌리기 요청 저장 실패: " + readableError(e), "err");
+      }finally{
+        btn.disabled = false;
+      }
+    }
+
+    async function cancelRequest(collectionName, requestId, kind){
+      const ok = confirm("아직 부서에서 확인하기 전인 요청만 취소할 수 있어요.\\n이 요청을 취소할까요?");
+      if(!ok) return;
+
+      try{
+        setStatus("요청을 취소하는 중입니다.");
+        await updateDoc(doc(db, "classes", CLASS_ID, collectionName, requestId), {
+          status: "요청 취소",
+          updatedAt: serverTimestamp(),
+          updatedAtText: nowText(),
+          canceledAt: serverTimestamp(),
+          canceledAtText: nowText(),
+          cancelReason: "학생이 요청을 취소함"
+        });
+
+        ownPendingRequests[collectionName] = (ownPendingRequests[collectionName] || []).filter(r => r.id !== requestId);
+
+        if(kind === "quest") renderMyQuestsV12(dashboardData);
+        else if(kind === "morning") renderWeeklyMorning(dashboardData);
+        else renderRecordsPage(dashboardData);
+
+        setStatus("요청을 취소했습니다.", "ok");
+      }catch(e){
+        setStatus("요청 취소 실패: " + readableError(e), "err");
+      }
+    }
+
+    function nowText(){
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    }
+
+    function canUseAppsScriptRunner(){
+      return typeof google !== "undefined" && google.script && google.script.run;
+    }
+
+    function runAppsScriptFunction(functionName, ...args){
+      return new Promise((resolve, reject) => {
+        if(!canUseAppsScriptRunner()){
+          reject(new Error("Apps Script 실행 환경이 아닙니다."));
+          return;
+        }
+
+        google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(reject)[functionName](...args);
+      });
+    }
+
+    function createClientActionId(){
+      if(typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"){
+        return crypto.randomUUID();
+      }
+      return `web_${Date.now()}_${Math.random().toString(36).slice(2,12)}`;
+    }
+
+    function webActionKey(payload){
+      const clone = { ...(payload || {}) };
+      delete clone.idToken;
+      delete clone.clientActionId;
+      return JSON.stringify(clone);
+    }
+
+    async function postAppsScriptAction(payload){
+      if(!currentUser) throw new Error("로그인이 필요합니다.");
+      const key = webActionKey(payload);
+      if(pendingWebActions.has(key)) return pendingWebActions.get(key);
+
+      const task = (async () => {
+        const secured = {
+          ...(payload || {}),
+          idToken: await currentUser.getIdToken(),
+          clientActionId: createClientActionId()
+        };
+
+        if(canUseAppsScriptRunner()){
+          const data = await runAppsScriptFunction("handleWebAction", secured);
+          if(!data?.ok && data?.error) throw new Error(data.error);
+          return data || { ok:true };
+        }
+
+        await fetch(DEPARTMENT_ACTION_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(secured)
+        });
+        return { ok:true, opaque:true, clientActionId:secured.clientActionId };
+      })();
+
+      pendingWebActions.set(key, task);
+      try{
+        return await task;
+      }finally{
+        setTimeout(() => pendingWebActions.delete(key), 2500);
+      }
+    }
+
+    function firestoreDocData(snap){
+      return { id:snap.id, ...snap.data() };
+    }
+
+    async function readDepartmentAssignmentsFromFirestore(){
+      const snap = await getDocs(collection(db, "classes", CLASS_ID, "emailIndex"));
+      const students = snap.docs
+        .map(firestoreDocData)
+        .filter(profile => String(profile.role || "student") !== "teacher")
+        .map(profile => ({
+          ...profile,
+          emailId: profile.id || emailToIndexId(profile.email || ""),
+          studentName: profile.studentName || profile.name || "",
+          name: profile.studentName || profile.name || "",
+          num: profile.number || profile.num || ""
+        }))
+        .sort((a,b) => Number(a.num || 999) - Number(b.num || 999) || String(a.studentName || "").localeCompare(String(b.studentName || "")));
+      return { ok:true, students };
+    }
+
+    async function readDepartmentLogsFromFirestore(department){
+      const qRef = query(
+        collection(db, "classes", CLASS_ID, "departmentLogs"),
+        where("department", "==", department)
+      );
+      const snap = await getDocs(qRef);
+      const logs = snap.docs
+        .map(firestoreDocData)
+        .sort((a,b) => String(b.createdAtText || "").localeCompare(String(a.createdAtText || "")))
+        .slice(0,80);
+      return { ok:true, department, logs };
+    }
+
+    function requestBelongsToDepartment(req, department){
+      const type = String(req.type || "");
+      const reqDept = String(req.department || req.departmentCode || "");
+      const label = String(req.departmentLabel || req.createdBy || "");
+      const quest = type === "questDone" ? findQuestById(req.questId || req.id || "") : null;
+      const questDept = String(quest?.department || quest?.departmentCode || quest?.dept || "");
+      const questLabel = String(quest?.departmentLabel || quest?.createdBy || "");
+
+      if(department === "statisticsOffice"){
+        return type === "morningDone" || reqDept === "statisticsOffice" || label === "통계청" || questDept === "statisticsOffice" || questLabel === "통계청";
+      }
+      if(department === "educationDept"){
+        return type === "questDone" && reqDept !== "statisticsOffice" && label !== "통계청" && questDept !== "statisticsOffice" && questLabel !== "통계청";
+      }
+      return false;
+    }
+
+    async function readDepartmentRequestsFromFirestore(department){
+      const qRef = query(
+        collection(db, "classes", CLASS_ID, "requests"),
+        where("status", "==", "부서에서 확인중")
+      );
+      const snap = await getDocs(qRef);
+      const requests = snap.docs
+        .map(firestoreDocData)
+        .filter(req => requestBelongsToDepartment(req, department))
+        .sort((a,b) => String(b.createdAtText || "").localeCompare(String(a.createdAtText || "")));
+      return { ok:true, department, requests };
+    }
+
+    async function readFineRulesFromFirestore(includeHidden=false){
+      const snap = await getDocs(collection(db, "classes", CLASS_ID, "fineRules"));
+      const rules = snap.docs
+        .map(firestoreDocData)
+        .filter(rule => includeHidden || (rule.active !== false && String(rule.status || "") !== "숨김"))
+        .sort((a,b) => Number(a.sortOrder || 999) - Number(b.sortOrder || 999) || String(a.name || "").localeCompare(String(b.name || "")));
+      return { ok:true, rules:rules.length ? rules : defaultFineRulesClient.map(rule => ({ ...rule })) };
+    }
+
+    async function fetchAppsScriptJson(action, params={}){
+      const p = params || {};
+      if(action === "getDepartmentAssignments") return readDepartmentAssignmentsFromFirestore();
+      if(action === "getDepartmentLogs") return readDepartmentLogsFromFirestore(p.department || "");
+      if(action === "getDepartmentRequests") return readDepartmentRequestsFromFirestore(p.department || "");
+      if(action === "getFineRules") return readFineRulesFromFirestore(p.includeHidden === true || p.includeHidden === "true");
+      throw new Error("지원하지 않는 조회입니다: " + action);
+    }
+
+    function renderGradeDistribution(dist, students){
+      const computed = {"1":0,"2":0,"3":0,"4":0,"5":0};
+      students.forEach(s=>{ const k=String(s.grade||"3"); if(computed[k]!==undefined) computed[k]++; });
+      const d = dist && typeof dist === "object" ? dist : computed;
+      const rows = [
+        ["1","💎","다이아","g-dia","bg-dia","diamond"],
+        ["2","🥇","골드","g-gold","bg-gold","gold"],
+        ["3","🥈","실버","g-silver","bg-silver","silver"],
+        ["4","🥉","브론즈","g-bronze","bg-bronze","bronze"],
+        ["5","⚠️","주의","g-warn","bg-warn","warning"]
+      ];
+      $("gradeDistribution").classList.add("compact");
+      $("gradeDistribution").innerHTML = rows.map(([key,emoji,name,gc,bc,eng])=>{
+        const count = Number(d[key] ?? d[eng] ?? d[name] ?? 0);
+        return `<div class="grade-compact-cell">
+          <div class="grade-compact-name ${gc}">${emoji} ${name}</div>
+          <div class="grade-compact-count">${count}</div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderMorning(m){
+      const c = m.counts || {};
+      $("morningArea").innerHTML = `
+        <p class="line"><b>과목:</b> ${safe(m.subject || "없음")}</p>
+        <p class="line"><b>상태:</b> ${safe(m.message || (m.noSchool ? "미등교일" : "정상"))}</p>
+        <div class="pill-row">
+          <span class="pill green">완료 ${num(c.done)}</span>
+          <span class="pill yellow">요청 ${num(c.requested)}</span>
+          <span class="pill red">미처리 ${num(c.pending)}</span>
+        </div>`;
+    }
+
+    function renderQuests(targetId, quests){
+      const target = $(targetId);
+      if(!quests.length){ target.innerHTML = `<div class="empty">진행 중 퀘스트가 없습니다.</div>`; return; }
+      target.innerHTML = quests.map(q=>`
+        <article class="quest">
+          <div class="quest-title">${safe(q.title || "퀘스트")}</div>
+          <div class="quest-meta">
+            마감 ${safe(q.deadlineText || q.deadline || "")} · 완료 ${num(q.doneCount)} · 요청 ${num(q.requestCount)} · 돌려보냄 ${num(q.returnedCount)} · 미처리 ${num(q.pendingCount)}
+          </div>
+        </article>`).join("");
+    }
+
+    function renderFines(fines){
+      const active = [...fines].sort((a,b)=> {
+        const pa = finePriority(a.status), pb = finePriority(b.status);
+        if(pa !== pb) return pa - pb;
+        return String(b.dateFull || b.date).localeCompare(String(a.dateFull || a.date));
+      }).slice(0,12);
+      if(!active.length){ $("fineArea").innerHTML = `<div class="empty">벌금 기록이 없습니다.</div>`; return; }
+      $("fineArea").innerHTML = active.map(f=>{
+        const st = String(f.status || "처리필요");
+        const cls = st.includes("완료") ? "done" : st.includes("확인") ? "request" : st.includes("기다") ? "hold" : "";
+        return `<article class="fine">
+          <div class="fine-top">
+            <div class="fine-name">${safe(f.name || "-")} · ${num(f.amount)}진</div>
+            <span class="fine-status ${cls}">${safe(st)}</span>
+          </div>
+          <div class="fine-detail">사유: ${safe(f.reason || f.type || f.note || "-")}<br>날짜: ${safe(f.dateFull || f.date || "-")}</div>
+        </article>`;
+      }).join("");
+    }
+
+
+    let currentTeacherTab = "overview";
+    let departmentAssignmentsCache = [];
+    let departmentAssignmentDraft = {};
+    let departmentAssignmentsLoaded = false;
+    let departmentAssignmentsLoading = false;
+    let selectedTeacherDepartment = "educationDept";
+
+    function switchTeacherTab(tab){
+      currentTeacherTab = tab || "overview";
+      document.querySelectorAll(".teacher-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.teacherTab === currentTeacherTab);
+      });
+      ["teacherOverviewPanel","teacherDepartmentPanel","teacherGuidePanel"].forEach(id => $(id)?.classList.add("hidden"));
+      if(currentTeacherTab === "departments") $("teacherDepartmentPanel")?.classList.remove("hidden");
+      else if(currentTeacherTab === "guide") $("teacherGuidePanel")?.classList.remove("hidden");
+      else $("teacherOverviewPanel")?.classList.remove("hidden");
+      renderTeacherPanel();
+    }
+
+    function teacherExpiredQuestCount(){
+      const quests = Array.isArray(dashboardData?.activeQuests) ? dashboardData.activeQuests : [];
+      return quests.filter(q => isQuestPastDeadline(q)).length;
+    }
+
+    function isQuestPastDeadline(q){
+      const raw = q.deadline || q.deadlineText || "";
+      const d = new Date(raw);
+      if(Number.isNaN(d.getTime())) return false;
+      return Date.now() > d.getTime();
+    }
+
+    function renderTeacherPanel(){
+      if(!$("teacherOverviewStats") || !dashboardData) return;
+
+      if(currentTeacherTab === "departments"){
+        renderTeacherDepartmentManager();
+        return;
+      }
+
+      const students = Array.isArray(dashboardData.students) ? dashboardData.students : [];
+      const quests = Array.isArray(dashboardData.activeQuests) ? dashboardData.activeQuests : [];
+      const fines = Array.isArray(dashboardData.fineItems) ? dashboardData.fineItems : [];
+      const qSummary = dashboardData.questSummary || {};
+      const taxCounts = dashboardData.taxSummary?.counts || dashboardData.taxCounts || {};
+      const morning = dashboardData.morningSummary || dashboardData.morning || {};
+      const mCounts = morning.counts || {};
+
+      $("teacherOverviewStats").innerHTML = `
+        <div class="teacher-stat"><div class="n">${students.length}</div><div class="l">학생</div></div>
+        <div class="teacher-stat"><div class="n">${num(dashboardData.avg)}</div><div class="l">반 평균</div></div>
+        <div class="teacher-stat"><div class="n">${teacherExpiredQuestCount()}</div><div class="l">기한 지난 퀘스트</div></div>
+        <div class="teacher-stat"><div class="n">${num(taxCounts.need || 0)}</div><div class="l">벌금 처리필요</div></div>
+      `;
+
+      $("teacherQuickCheck").innerHTML = `
+        <div class="line">진행 퀘스트: <b>${quests.length}</b>개</div>
+        <div class="line">완료 요청: <b>${num(qSummary.requestTotal || 0)}</b>건</div>
+        <div class="line">돌려보냄: <b>${num(qSummary.returnedTotal || 0)}</b>건</div>
+        <div class="line">오늘 학습 미처리: <b>${num(mCounts.pending || 0)}</b>명</div>
+        <div class="line">벌금 기록: <b>${fines.length}</b>건</div>
+      `;
+    }
+
+    function normalizeDepartmentList(list){
+      const source = Array.isArray(list) ? list : [];
+      return assignableDepartments.filter(dept => source.includes(dept)).slice(0,1);
+    }
+
+    async function loadDepartmentAssignments(force=false){
+      if(departmentAssignmentsLoaded && !force) return;
+      if(departmentAssignmentsLoading) return;
+
+      const actorEmail = currentProfile?.email || currentUser?.email || "";
+      if(!actorEmail) throw new Error("교사 계정 이메일을 찾지 못했습니다.");
+
+      departmentAssignmentsLoading = true;
+      try{
+        const data = await fetchAppsScriptJson("getDepartmentAssignments", { actorEmail });
+        if(!data.ok) throw new Error(data.error || "부서 배정 정보를 불러오지 못했습니다.");
+
+        departmentAssignmentsCache = Array.isArray(data.students) ? data.students : [];
+        departmentAssignmentDraft = {};
+        departmentAssignmentsCache.forEach(st => {
+          const emailId = String(st.emailId || emailToIndexId(st.email || ""));
+          if(!emailId) return;
+          departmentAssignmentDraft[emailId] = normalizeDepartmentList(st.departments || []);
+        });
+        departmentAssignmentsLoaded = true;
+      }finally{
+        departmentAssignmentsLoading = false;
+      }
+    }
+
+    function renderTeacherDepartmentManager(){
+      const target = $("teacherDepartmentManager");
+      if(!target) return;
+
+      if(!departmentAssignmentsLoaded){
+        target.innerHTML = `<div class="empty">부서 배정 정보를 불러오는 중입니다.</div>`;
+        if(!departmentAssignmentsLoading){
+          loadDepartmentAssignments()
+            .then(renderTeacherDepartmentManager)
+            .catch(e => {
+              target.innerHTML = `<div class="empty">부서 배정 정보를 불러오지 못했습니다: ${safe(readableError(e))}</div>`;
+            });
+        }
+        return;
+      }
+
+      const activeStudents = departmentAssignmentsCache.filter(st => st.active === true);
+      const students = activeStudents.length ? activeStudents : departmentAssignmentsCache;
+      const selectedDept = selectedTeacherDepartment;
+      const counts = {};
+      assignableDepartments.forEach(dept => { counts[dept] = 0; });
+
+      students.forEach(st => {
+        const emailId = String(st.emailId || emailToIndexId(st.email || ""));
+        normalizeDepartmentList(departmentAssignmentDraft[emailId] || []).forEach(dept => {
+          counts[dept] = Number(counts[dept] || 0) + 1;
+        });
+      });
+
+      const selectedCount = students.filter(st => {
+        const emailId = String(st.emailId || emailToIndexId(st.email || ""));
+        return normalizeDepartmentList(departmentAssignmentDraft[emailId] || []).includes(selectedDept);
+      }).length;
+
+      target.innerHTML = `
+        <div class="teacher-dept-toolbar">
+          <div class="teacher-dept-tabs">
+            ${assignableDepartments.map(dept => `
+              <button class="teacher-dept-btn ${dept === selectedDept ? "active" : ""}" onclick="setTeacherDepartment('${dept}')">${safe(deptLabels[dept] || dept)}</button>
+            `).join("")}
+          </div>
+          <div class="teacher-dept-actions">
+            <button class="btn small" onclick="selectAllTeacherDepartment()">현재 부서 전체 선택</button>
+            <button class="btn small" onclick="clearTeacherDepartment()">현재 부서 선택 해제</button>
+            <button class="btn small teacher-primary" onclick="saveTeacherDepartmentAssignments()">부서 배정 저장</button>
+          </div>
+        </div>
+
+        <div class="teacher-dept-summary">
+          ${assignableDepartments.map(dept => `
+            <div class="teacher-dept-count">
+              <div class="n">${num(counts[dept] || 0)}</div>
+              <div class="l">${safe(deptLabels[dept] || dept)}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="small-note">
+          현재 선택한 부서: <b>${safe(deptLabels[selectedDept] || selectedDept)}</b> · 선택 ${selectedCount}명
+          <br>학생 카드를 누르면 이 부서 담당 여부가 바뀝니다. 다른 부서 담당 학생을 선택하면 새 부서로 이동합니다.
+        </div>
+
+        <div class="teacher-dept-grid">
+          ${students.length ? students.map(st => renderTeacherDepartmentStudentCard(st, selectedDept)).join("") : `<div class="empty">등록된 학생 계정이 없습니다.</div>`}
+        </div>
+      `;
+    }
+
+    function renderTeacherDepartmentStudentCard(st, selectedDept){
+      const emailId = String(st.emailId || emailToIndexId(st.email || ""));
+      const assigned = normalizeDepartmentList(departmentAssignmentDraft[emailId] || []);
+      const isActive = st.active === true;
+      const selected = assigned.includes(selectedDept);
+      const labels = assigned.map(dept => deptLabels[dept] || dept);
+      const number = st.num || st.number || "";
+      const name = st.studentName || st.name || "-";
+
+      return `
+        <button class="teacher-dept-card ${selected ? "active" : ""} ${isActive ? "" : "inactive"}" ${isActive ? `onclick="toggleDepartmentStudent('${safe(emailId)}')"` : "disabled"}>
+          <div class="num">${safe(number)}번</div>
+          <div class="name">${safe(name)}</div>
+          <div class="teacher-dept-tags">
+            ${labels.length ? labels.map(label => `<span class="teacher-dept-tag">${safe(label)}</span>`).join("") : `<span class="teacher-dept-tag">부서 없음</span>`}
+          </div>
+        </button>
+      `;
+    }
+
+    function setTeacherDepartment(dept){
+      if(!assignableDepartments.includes(dept)) return;
+      selectedTeacherDepartment = dept;
+      renderTeacherDepartmentManager();
+    }
+
+    function toggleDepartmentStudent(emailId){
+      const current = new Set(normalizeDepartmentList(departmentAssignmentDraft[emailId] || []));
+      departmentAssignmentDraft[emailId] = current.has(selectedTeacherDepartment)
+        ? []
+        : [selectedTeacherDepartment];
+      renderTeacherDepartmentManager();
+    }
+
+    function selectAllTeacherDepartment(){
+      departmentAssignmentsCache
+        .filter(st => st.active === true)
+        .forEach(st => {
+          const emailId = String(st.emailId || emailToIndexId(st.email || ""));
+          departmentAssignmentDraft[emailId] = [selectedTeacherDepartment];
+        });
+      renderTeacherDepartmentManager();
+    }
+
+    function clearTeacherDepartment(){
+      departmentAssignmentsCache.forEach(st => {
+        const emailId = String(st.emailId || emailToIndexId(st.email || ""));
+        departmentAssignmentDraft[emailId] = normalizeDepartmentList(departmentAssignmentDraft[emailId] || [])
+          .filter(dept => dept !== selectedTeacherDepartment);
+      });
+      renderTeacherDepartmentManager();
+    }
+
+    async function saveTeacherDepartmentAssignments(){
+      if(!currentProfile) return;
+      const items = departmentAssignmentsCache.map(st => {
+        const emailId = String(st.emailId || emailToIndexId(st.email || ""));
+        return {
+          emailId,
+          uid: st.uid || "",
+          email: st.email || "",
+          studentId: st.studentId || "",
+          studentName: st.studentName || st.name || "",
+          departments: normalizeDepartmentList(departmentAssignmentDraft[emailId] || [])
+        };
+      }).filter(item => item.emailId);
+
+      if(!items.length){
+        setStatus("저장할 학생 계정이 없습니다.", "err");
+        return;
+      }
+
+      const ok = confirm("부서 담당 학생 배정을 저장할까요?\\n저장하면 학생 계정의 부서 메뉴 권한이 바뀝니다.");
+      if(!ok) return;
+
+      try{
+        setStatus("부서 배정을 저장하는 중입니다.");
+        await postAppsScriptAction({
+          action: "saveDepartmentAssignments",
+          department: "teacher",
+          actorEmail: currentProfile.email || currentUser?.email || "",
+          actorName: currentProfile.studentName || currentProfile.name || currentUser?.displayName || "교사",
+          items
+        });
+
+        setStatus("부서 배정 저장 요청을 보냈습니다. 잠시 후 다시 불러옵니다.", "ok");
+        await new Promise(resolve => setTimeout(resolve, 1800));
+        departmentAssignmentsLoaded = false;
+        await loadDepartmentAssignments(true);
+        renderTeacherDepartmentManager();
+        setStatus("부서 배정이 저장되었습니다.", "ok");
+      }catch(e){
+        setStatus("부서 배정 저장 실패: " + readableError(e), "err");
+      }
+    }
+
+    function studentHtml(s){
+      const g = gradeInfo(s.grade);
+      return `
+        <div class="student-head">
+          <div>
+            <div class="student-no">${safe(s.num || "")}.</div>
+            <div class="student-name">${safe(s.name || "-")}</div>
+          </div>
+          <span class="grade-pill ${g.cls}">${g.emoji} ${g.name}</span>
+        </div>
+        <div class="score-row">
+          <div class="score"><div class="score-num">${num(s.score)}</div><div class="score-label">원점수</div></div>
+          <div class="score"><div class="score-num">${num(s.adjusted ?? s.score)}</div><div class="score-label">환산</div></div>
+          <div class="score"><div class="score-num">${num(s.fineCount)}</div><div class="score-label">벌금</div></div>
+        </div>`;
+    }
+
+    function showPage(page){
+      hidePages();
+      const map = {
+        dashboard:"pageDashboard",
+        my:"pageMy",
+        board:"pageBoard",
+        records:"pageRecords",
+        teacher:"pageTeacher"
+      };
+      const id = map[page] || "pageMy";
+      $(id).classList.add("on");
+      if(page === "teacher") renderTeacherPanel();
+      setActiveMenu(page);
+    }
+
+    function showDeptRoot(){
+      hidePages();
+
+      const isTeacher = currentProfile?.role === "teacher";
+      const depts = isTeacher ? Object.keys(deptLabels) : (Array.isArray(currentProfile?.departments) ? currentProfile.departments : []);
+
+      if(!isTeacher && depts.length === 1){
+        showDept(depts[0]);
+        return;
+      }
+
+      $("deptTitle").textContent = "부서";
+      $("deptSubMenu").innerHTML = `
+        <div class="dept-panel">
+          <aside class="dept-side">
+            <h3>부서</h3>
+            <div class="dept-list">
+              ${depts.length ? depts.map(d => `
+                <button class="dept-mini-btn" onclick="showDept('${d}')">
+                  <div class="t">${safe(deptLabels[d] || d)}</div>
+                  <div class="d">${safe(deptDescription(d))}</div>
+                </button>
+              `).join("") : `<div class="empty">이번 달 맡은 부서가 없습니다.</div>`}
+            </div>
+          </aside>
+          <main class="dept-content">
+            <div class="empty">업무를 볼 부서를 고르세요.</div>
+          </main>
+        </div>
+      `;
+
+      $("pageDept").classList.add("on");
+      setActiveMenu("deptRoot");
+    }
+
+    async function showDept(dept){
+      hidePages();
+
+      const isTeacher = currentProfile?.role === "teacher";
+      const allowed = isTeacher || (Array.isArray(currentProfile?.departments) && currentProfile.departments.includes(dept));
+      if(!allowed){
+        $("deptTitle").textContent = "부서";
+        $("deptSubMenu").innerHTML = `<div class="empty">이 부서 권한이 없습니다.</div>`;
+        $("pageDept").classList.add("on");
+        setActiveMenu("deptRoot");
+        return;
+      }
+
+      $("deptTitle").textContent = deptLabels[dept] || "부서";
+      $("deptSubMenu").innerHTML = `
+        <div class="dept-panel">
+          <aside class="dept-side">
+            <h3>부서</h3>
+            <div class="dept-list">${renderDeptSideButtons(dept)}</div>
+          </aside>
+          <main class="dept-content" id="deptContent">
+            <div class="empty">불러오는 중입니다.</div>
+          </main>
+        </div>
+      `;
+
+      $("pageDept").classList.add("on");
+      setActiveMenu("deptRoot");
+      await renderDepartmentContent(dept);
+    }
+
+    function renderDeptSideButtons(activeDept){
+      const isTeacher = currentProfile?.role === "teacher";
+      const depts = isTeacher ? Object.keys(deptLabels) : (Array.isArray(currentProfile?.departments) ? currentProfile.departments : []);
+
+      return depts.map(d => `
+        <button class="dept-mini-btn ${d === activeDept ? "active" : ""}" onclick="showDept('${d}')">
+          <div class="t">${safe(deptLabels[d] || d)}</div>
+          <div class="d">${safe(deptDescription(d))}</div>
+        </button>
+      `).join("") || `<div class="empty">이번 달 맡은 부서가 없습니다.</div>`;
+    }
+
+    function deptDescription(dept){
+      const map = {
+        educationDept: "숙제·원고지·익힘책·수학숙제",
+        statisticsOffice: "가정통신문·아침활동·아침일일수학",
+        courtDept: "벌금 부과",
+        taxDept: "벌금 처리",
+        adminDept: "1인1역할·청소"
+      };
+      return map[dept] || "";
+    }
+
+
+    function departmentRoleHelp(dept){
+      const map = {
+        educationDept: "교육부는 숙제·원고지·익힘책·수학숙제를 만들고, 완료 요청을 확인합니다.",
+        statisticsOffice: "통계청은 가정통신문·아침활동·아침일일수학을 만들고, 요일활동 요청을 확인합니다.",
+        courtDept: "사법부는 벌금을 부과합니다. 벌금이 생기면 신용점수 -1 기록과 국세청 처리 대기가 함께 남습니다.",
+        taxDept: "국세청은 사법부가 올린 벌금이 실제로 빠져나갔는지 확인합니다.",
+        adminDept: "행정부는 1인 1역할과 청소 상태를 하루 1회 평가합니다."
+      };
+      return map[dept] || "";
+    }
+
+    async function loadDepartmentLogs(dept){
+      try{
+        const data = await fetchAppsScriptJson("getDepartmentLogs", {
+          department: dept,
+          actorEmail: currentProfile?.email || currentUser?.email || ""
+        });
+        return Array.isArray(data.logs) ? data.logs : [];
+      }catch(e){
+        console.warn("departmentLogs load failed", e);
+        setStatus("부서 기록을 불러오지 못했습니다: " + readableError(e), "err");
+        return [];
+      }
+    }
+
+    async function loadDepartmentRequests(dept){
+      try{
+        const data = await fetchAppsScriptJson("getDepartmentRequests", {
+          department: dept,
+          actorEmail: currentProfile?.email || currentUser?.email || ""
+        });
+        return Array.isArray(data.requests) ? data.requests : [];
+      }catch(e){
+        setStatus("부서 요청 목록을 불러오지 못했습니다: " + readableError(e), "err");
+        return [];
+      }
+    }
+
+    function renderDeptTabs(active){
+      const tabs = [
+        ["work","업무"],
+        ["log","기록"],
+        ["undo","되돌리기"]
+      ];
+      return `<div class="dept-tabs">${tabs.map(([key,label]) => `
+        <button class="dept-tab ${key === active ? "active" : ""}" onclick="switchDeptView('${key}')">${label}</button>
+      `).join("")}</div>`;
+    }
+
+    let currentDeptView = "work";
+    let currentDeptCode = "";
+
+    async function switchDeptView(view){
+      currentDeptView = view || "work";
+      if(currentDeptCode) await renderDepartmentContent(currentDeptCode);
+    }
+
+    function renderDepartmentLogList(dept, logs, onlyUndo=false){
+      const filtered = onlyUndo
+        ? logs.filter(l => l.canUndo !== false && l.undone !== true && l.status !== "undone")
+        : logs;
+
+      if(!filtered.length){
+        return `<div class="empty">${onlyUndo ? "되돌릴 수 있는 기록이 없습니다." : "아직 부서 기록이 없습니다."}</div>`;
+      }
+
+      return `<div class="dept-log-list">${filtered.map(l => {
+        const score = Number(l.scoreChange || 0);
+        const scoreClass = score > 0 ? "plus" : score < 0 ? "minus" : "zero";
+        const scoreText = score > 0 ? `+${score}` : String(score);
+        const undone = l.undone === true || l.status === "undone";
+        const target = l.studentName ? `${l.studentName} · ${l.targetTitle || l.action || ""}` : (l.targetTitle || l.action || "부서 기록");
+        return `
+          <article class="dept-log-card ${undone ? "undone" : ""}">
+            <div class="dept-log-top">
+              <div>
+                <div class="dept-log-title">${safe(target)}</div>
+                <div class="dept-log-meta">
+                  ${safe(l.createdAtText || "")}<br>
+                  처리: ${safe(l.action || "")} · 담당: ${safe(l.actorName || "")}
+                  ${l.note ? `<br>메모: ${safe(l.note)}` : ""}
+                </div>
+              </div>
+              <span class="dept-log-action ${scoreClass}">${scoreText}</span>
+            </div>
+            <div class="pill-row">
+              ${undone ? `<span class="pill">되돌림 완료</span>` : ""}
+              ${(!undone && l.canUndo !== false) ? `<button class="btn small danger" onclick="undoDepartmentLog('${safe(l.id)}','${safe(dept)}')">되돌리기</button>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("")}</div>`;
+    }
+
+    async function undoDepartmentLog(logId, dept){
+      if(!currentProfile) return;
+      const reason = prompt("되돌리는 이유를 적어 주세요.", "부서에서 잘못 처리함") || "부서에서 잘못 처리함";
+      const ok = confirm("이 기록을 되돌릴까요?\\n되돌린 기록도 장부에 남습니다.");
+      if(!ok) return;
+
+      await sendDepartmentAction({
+        action: "undoDepartmentLog",
+        department: dept,
+        logId,
+        undoReason: reason,
+        actorEmail: currentProfile.email || currentUser?.email || "",
+        actorName: currentProfile.studentName || currentProfile.name || currentStudent?.name || "부서 담당자"
+      }, dept);
+    }
+
+    function renderDepartmentRecordsPanel(dept, logs, onlyUndo=false){
+      const label = deptLabels[dept] || "부서";
+      return `
+        <h2>${safe(label)} ${onlyUndo ? "되돌리기" : "처리 기록"}</h2>
+        <div class="dept-help">
+          ${onlyUndo
+            ? "잘못 누른 기록을 되돌릴 수 있습니다. 기록은 삭제하지 않고 '되돌림'으로 남깁니다."
+            : "이 부서가 처리한 일이 여기에 남습니다. 나중에 교사가 확인할 수 있습니다."}
+        </div>
+        ${renderDepartmentLogList(dept, logs, onlyUndo)}
+      `;
+    }
+
+    async function renderDepartmentContent(dept){
+      currentDeptCode = dept;
+      const target = $("deptContent");
+      if(!target) return;
+
+      const logs = await loadDepartmentLogs(dept);
+
+      if(currentDeptView === "log"){
+        target.innerHTML = renderDeptTabs("log") + renderDepartmentRecordsPanel(dept, logs, false);
+        return;
+      }
+
+      if(currentDeptView === "undo"){
+        target.innerHTML = renderDeptTabs("undo") + renderDepartmentRecordsPanel(dept, logs, true);
+        return;
+      }
+
+      if(dept === "educationDept"){
+        const list = await loadDepartmentRequests(dept);
+        target.innerHTML = renderDeptTabs("work") + renderQuestDepartmentPanel({
+          dept,
+          title: "교육부 업무",
+          help: departmentRoleHelp(dept),
+          empty: "확인할 교육부 요청이 없습니다.",
+          list,
+          logs
+        });
+        return;
+      }
+
+      if(dept === "statisticsOffice"){
+        const list = await loadDepartmentRequests(dept);
+        target.innerHTML = renderDeptTabs("work") + renderQuestDepartmentPanel({
+          dept,
+          title: "통계청 업무",
+          help: departmentRoleHelp(dept),
+          empty: "확인할 통계청 요청이 없습니다.",
+          list,
+          logs
+        });
+        return;
+      }
+
+      if(dept === "courtDept"){
+        await loadFineRulesForDept(true);
+        target.innerHTML = renderDeptTabs("work") + renderCourtDept(logs);
+        return;
+      }
+
+      if(dept === "taxDept"){
+        target.innerHTML = renderDeptTabs("work") + renderTaxDept(logs);
+        return;
+      }
+
+      if(dept === "adminDept"){
+        target.innerHTML = renderDeptTabs("work") + renderAdminDept(logs);
+        return;
+      }
+
+      target.innerHTML = renderDeptTabs("work") + `<div class="empty">아직 연결되지 않은 부서입니다.</div>`;
+    }
+
+    function renderQuestDepartmentPanel({dept, title, help, empty, list, logs=[]}){
+      const label = deptLabels[dept] || "부서";
+      const active = (dashboardData?.activeQuests || []).filter(q => {
+        const d = String(q.department || q.departmentCode || q.dept || "");
+        const l = String(q.departmentLabel || q.createdBy || "");
+        if(dept === "educationDept") return d === "educationDept" || l === "교육부";
+        if(dept === "statisticsOffice") return d === "statisticsOffice" || l === "통계청";
+        return false;
+      });
+
+      return `
+        <h2>${safe(title)}</h2>
+        <div class="dept-help">${safe(help)}</div>
+        <div class="dept-one">
+          <section>
+        ${dept === "statisticsOffice" ? renderStatisticsMorningPanel() : ""}
+        <div class="dept-section-title">➕ 새 퀘스트 만들기</div>
+        <div class="dept-create-card">
+          <div class="dept-form three">
+            <label>퀘스트 제목
+              <input id="deptQuestTitle_${dept}" placeholder="예: 수학숙제 44~45쪽">
+            </label>
+            <label>마감 날짜
+              <input id="deptQuestDate_${dept}" type="date" value="${todayInputDate()}">
+            </label>
+            <label>마감 시간
+              <input id="deptQuestTime_${dept}" type="time" value="13:50">
+            </label>
+            <label>난이도
+              <select id="deptQuestStars_${dept}">
+                <option value="1">⭐ 1</option>
+                <option value="2">⭐ 2</option>
+                <option value="3">⭐ 3</option>
+                <option value="4">⭐ 4</option>
+                <option value="5">⭐ 5</option>
+              </select>
+            </label>
+          </div>
+          <div class="pill-row" style="margin-top:10px">
+            <button class="btn small" onclick="createDepartmentQuest('${dept}')">${safe(label)} 퀘스트 저장</button>
+            <span class="pill yellow">기본 점수: 완료 +1 / 미완료 -1</span>
+          </div>
+        </div>
+
+        <div class="dept-section-title">📌 이 부서가 맡은 진행 퀘스트</div>
+        <div class="dept-created-list">
+          ${active.length ? active.map(q => `
+            <article class="dept-created-card dept-quest-card">
+              <div class="dept-quest-top">
+                <div class="dept-quest-main">
+                  <div class="title">${safe(q.title || q.questTitle || "퀘스트")}</div>
+                  <div class="dept-quest-meta">
+                    마감 ${safe(q.deadlineText || q.deadline || "-")} ·
+                    완료 ${num(q.doneCount || q.counts?.done || 0)} · 요청 ${num(q.requestCount || q.counts?.requested || 0)} · 다시 ${num(q.returnedCount || q.counts?.returned || 0)} · 미처리 ${num(q.pendingCount || q.counts?.pending || 0)}
+                  </div>
+                </div>
+                <button class="btn small quest-batch-btn" onclick="openDeptQuestBatch('${dept}','${safe(q.questId || q.id || q.requestId || "")}')">학생별 처리</button>
+              </div>
+            </article>`).join("") : `<div class="empty">이 부서의 진행 퀘스트가 아직 없습니다.</div>`}
+        </div>
+
+        <div class="dept-section-title">✅ 완료 요청 확인</div>
+        ${renderRequestList({title:"", help:"", empty, list, innerOnly:true})}
+          </section>
+        </div>
+      `;
+    }
+
+    let selectedStatisticsMorningDate = "";
+    let morningBatchState = { date:"", subject:"", selected:[], mode:"" };
+
+    function statisticsMorningDays(){
+      const days = dashboardData?.morningWindowSummary?.days || [];
+      if(days.length) return days;
+      const m = dashboardData?.morningSummary || dashboardData?.morning || {};
+      return [{
+        date:m.date || todayInputDate(),
+        dateText:m.date || todayInputDate(),
+        dayName:"",
+        subject:m.subject || "",
+        noSchool:m.noSchool === true,
+        noSchoolReason:m.reason || "",
+        counts:m.counts || {}
+      }];
+    }
+
+    function selectedStatisticsMorningDay(){
+      const days = statisticsMorningDays();
+      const date = selectedStatisticsMorningDate || todayInputDate();
+      return days.find(day => String(day.date || "") === String(date)) || {
+        date,
+        dateText:date,
+        dayName:"",
+        subject:"",
+        noSchool:false,
+        noSchoolReason:"",
+        counts:{}
+      };
+    }
+
+    function renderStatisticsMorningPanel(){
+      const days = statisticsMorningDays();
+      if(!selectedStatisticsMorningDate){
+        selectedStatisticsMorningDate = days.some(day => day.date === todayInputDate())
+          ? todayInputDate()
+          : (days[0]?.date || todayInputDate());
+      }
+      const selected = selectedStatisticsMorningDay();
+      const c = selected.counts || {};
+      const noSchoolDays = Array.isArray(dashboardData?.noSchoolDays) ? dashboardData.noSchoolDays : [];
+
+      return `
+        <div class="dept-section-title">📅 요일학습 관리</div>
+        <div class="dept-subcard">
+          <div class="small-note">날짜를 누르면 학생별 완료 상태를 카드로 확인하고 한 번에 처리할 수 있습니다.</div>
+          <div class="stats-date-grid">
+            ${days.map(day => {
+              const active = String(day.date || "") === String(selected.date || "");
+              const counts = day.counts || {};
+              return `
+                <button class="stats-date-card ${active ? "active" : ""} ${day.noSchool ? "no-school" : ""}" onclick="openMorningBatch('${safe(day.date || "")}')">
+                  <div class="d">${safe(day.dateText || day.date || "")} ${safe(day.dayName || "")}</div>
+                  <div class="s">${safe(day.noSchool ? "미등교일" : (day.subject || "활동 없음"))}</div>
+                  <div class="m">${day.noSchool ? safe(day.noSchoolReason || "학급 미등교일") : `완료 ${num(counts.done)} · 요청 ${num(counts.requested)} · 미처리 ${num(Number(counts.pending || 0) + Number(counts.missing || 0))}`}</div>
+                </button>`;
+            }).join("")}
+          </div>
+
+          <div class="dept-form">
+            <label>선택 날짜
+              <input id="statsNoSchoolDate" type="date" value="${safe(selected.date || todayInputDate())}" onchange="selectStatisticsMorningDate(this.value)">
+            </label>
+            <label>과목
+              <input value="${safe(selected.subject || "없음")}" disabled>
+            </label>
+            <label>현재 상태
+              <input value="${safe(selected.noSchool ? "미등교일" : "정상")}" disabled>
+            </label>
+            <label>미등교 사유
+              <input id="statsNoSchoolReason" placeholder="예: 현장체험학습, 행사일" value="${safe(selected.noSchool ? (selected.noSchoolReason || "학급 미등교일") : "")}">
+            </label>
+          </div>
+          <div class="pill-row">
+            <button class="btn small" onclick="openMorningBatch('${safe(selected.date || "")}')">학생별 처리</button>
+            <button class="btn small ${selected.noSchool ? "" : "dept-main-save"}" onclick="setStatsNoSchool(true)">미등교일 설정</button>
+            <button class="btn small ${selected.noSchool ? "dept-main-save" : ""}" onclick="setStatsNoSchool(false)">미등교일 해제</button>
+          </div>
+          <div class="stats-no-school-list">
+            ${noSchoolDays.length
+              ? noSchoolDays.map(day => `<span class="stats-no-school-item">${safe(day.date || "")} · ${safe(day.reason || "학급 미등교일")}</span>`).join("")
+              : `<span class="small-note">등록된 미등교일이 없습니다.</span>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectStatisticsMorningDate(date){
+      selectedStatisticsMorningDate = String(date || todayInputDate());
+      renderDepartmentContent("statisticsOffice");
+    }
+
+    function todayInputDate(){
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+
+    async function setStatsNoSchool(isNoSchool){
+      if(!currentProfile) return;
+      const date = $("statsNoSchoolDate")?.value || todayInputDate();
+      const reason = $("statsNoSchoolReason")?.value?.trim() || "학급 미등교일";
+      const ok = confirm(`${date}을(를) ${isNoSchool ? "미등교일로 설정" : "미등교일에서 해제"}할까요?`);
+      if(!ok) return;
+
+      try{
+        setStatus(isNoSchool ? "미등교일을 설정하는 중입니다." : "미등교일을 해제하는 중입니다.");
+        await postAppsScriptAction({
+          action: "setNoSchool",
+          date,
+          isNoSchool,
+          reason,
+          manager: currentProfile.studentName || currentProfile.name || currentUser?.displayName || "통계청"
+        });
+        setStatus("요일학습 설정 요청을 보냈습니다. 화면을 다시 불러옵니다.", "ok");
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        await loadAll(currentUser);
+        await showDept("statisticsOffice");
+      }catch(e){
+        setStatus("미등교일 설정 실패: " + readableError(e), "err");
+      }
+    }
+
+    function morningWindowStatuses(date){
+      const selected = statisticsMorningDays().find(day => String(day.date || "") === String(date || "")) || {};
+      const subject = selected.subject || "";
+      const source = Array.isArray(dashboardData?.morningWindowStatus) ? dashboardData.morningWindowStatus : [];
+      const rows = source.filter(item => String(item.date || "") === String(date || ""));
+
+      if(rows.length) return rows;
+      return sortedStudents(dashboardData?.students || []).map(student => ({
+        date,
+        subject,
+        studentId:student.studentId,
+        num:student.num,
+        name:student.name,
+        status:"미처리",
+        statusText:"미처리",
+        statusGroup:"pending"
+      }));
+    }
+
+    function morningBatchStatusInfo(item){
+      const group = String(item?.statusGroup || "");
+      const status = String(item?.status || item?.statusText || "미처리");
+      if(group === "done" || ["통과","누락보정","기한후상쇄","완료"].includes(status)) return { label:status === "완료" ? "완료" : status, cls:"done" };
+      if(group === "requested" || status.includes("요청")) return { label:"완료 요청", cls:"req" };
+      if(group === "returned" || status.includes("돌려")) return { label:"다시 해요", cls:"ret" };
+      if(group === "missing" || status.includes("기한")) return { label:"기한 지남", cls:"miss" };
+      if(group === "noSchool") return { label:"미등교일", cls:"none" };
+      return { label:"미처리", cls:"none" };
+    }
+
+    function morningBatchModeInfo(mode){
+      const map = {
+        inDeadlineDone:{ label:"기한내 완료", short:"+1", status:"기한내완료", className:"good" },
+        correction:{ label:"확인 놓침 보정", short:"+2", status:"누락보정", className:"correct" },
+        lateDone:{ label:"기한 후 완료", short:"+1", status:"기한후상쇄", className:"late" },
+        return:{ label:"다시 해요", short:"0", status:"돌려보냄", className:"return" }
+      };
+      return map[mode] || null;
+    }
+
+    function ensureMorningBatchOverlay(){
+      let overlay = $("morningBatchOverlay");
+      if(overlay) return overlay;
+      document.body.insertAdjacentHTML("beforeend", `
+        <div class="quest-batch-overlay" id="morningBatchOverlay">
+          <div class="quest-batch-box">
+            <div class="quest-batch-head">
+              <div>
+                <div class="quest-batch-title" id="morningBatchTitle">요일학습 학생별 처리</div>
+                <div class="quest-batch-sub" id="morningBatchSub"></div>
+              </div>
+              <button class="quest-batch-close" onclick="closeMorningBatch()">×</button>
+            </div>
+            <div class="quest-batch-body" id="morningBatchBody"></div>
+            <div class="quest-batch-foot">
+              <div class="quest-batch-foot-info" id="morningBatchFootInfo">학생 선택 → 처리 방식 선택 → 저장</div>
+              <button class="btn small" onclick="closeMorningBatch()">닫기</button>
+              <button class="btn small quest-batch-save" onclick="saveMorningBatch()">저장하기</button>
+            </div>
+          </div>
+        </div>
+      `);
+      return $("morningBatchOverlay");
+    }
+
+    function openMorningBatch(date){
+      const selected = statisticsMorningDays().find(day => String(day.date || "") === String(date || ""));
+      if(!selected || !selected.subject){
+        setStatus("이 날짜에는 등록된 요일학습이 없습니다.", "err");
+        return;
+      }
+      selectedStatisticsMorningDate = String(date || "");
+      morningBatchState = { date:selected.date, subject:selected.subject, selected:[], mode:"" };
+      ensureMorningBatchOverlay().classList.add("on");
+      renderMorningBatch();
+    }
+
+    function closeMorningBatch(){
+      $("morningBatchOverlay")?.classList.remove("on");
+      morningBatchState = { date:"", subject:"", selected:[], mode:"" };
+    }
+
+    function renderMorningBatch(){
+      const day = statisticsMorningDays().find(item => String(item.date || "") === String(morningBatchState.date || "")) || {};
+      const students = morningWindowStatuses(morningBatchState.date);
+      const selected = new Set(morningBatchState.selected);
+      const mode = morningBatchModeInfo(morningBatchState.mode);
+      const counts = { done:0, req:0, ret:0, miss:0, none:0 };
+
+      students.forEach(student => {
+        const info = morningBatchStatusInfo(student);
+        if(info.cls === "done") counts.done++;
+        else if(info.cls === "req") counts.req++;
+        else if(info.cls === "ret") counts.ret++;
+        else if(info.cls === "miss") counts.miss++;
+        else counts.none++;
+      });
+
+      $("morningBatchTitle").textContent = `통계청 · ${day.dateText || day.date || ""} ${day.dayName || ""} ${day.subject || ""}`;
+      $("morningBatchSub").textContent = day.noSchool
+        ? `미등교일: ${day.noSchoolReason || "학급 미등교일"} · 저장할 때 한 번 더 확인합니다.`
+        : `마감: ${day.deadlineText || ""} · 학생을 여러 명 선택해 한 번에 처리합니다.`;
+      $("morningBatchBody").innerHTML = `
+        <div class="quest-batch-stats">
+          <div class="quest-batch-stat"><div class="n">${counts.done}</div><div class="l">완료</div></div>
+          <div class="quest-batch-stat"><div class="n">${counts.req}</div><div class="l">완료 요청</div></div>
+          <div class="quest-batch-stat"><div class="n">${counts.ret}</div><div class="l">다시 해요</div></div>
+          <div class="quest-batch-stat"><div class="n">${counts.miss}</div><div class="l">기한 지남</div></div>
+          <div class="quest-batch-stat"><div class="n">${counts.none}</div><div class="l">미처리</div></div>
+        </div>
+        <div class="quest-batch-tools">
+          <button class="quest-batch-tool" onclick="morningBatchSelect('all')">전체 학생 선택</button>
+          <button class="quest-batch-tool" onclick="morningBatchSelect('request')">완료 요청만</button>
+          <button class="quest-batch-tool" onclick="morningBatchSelect('none')">미처리만</button>
+          <button class="quest-batch-tool" onclick="morningBatchSelect('miss')">기한 지난 학생만</button>
+          <button class="quest-batch-tool" onclick="morningBatchSelect('clear')">선택 해제</button>
+          <span class="quest-batch-count">선택 ${morningBatchState.selected.length}명</span>
+        </div>
+        <div class="quest-batch-grid">
+          ${students.map(student => {
+            const id = String(student.studentId || student.name || "");
+            const info = morningBatchStatusInfo(student);
+            return `
+              <button class="quest-student-card ${info.cls} ${selected.has(id) ? "sel" : ""}" onclick="morningBatchToggleStudent('${safe(id)}')">
+                <div class="quest-student-num">${safe(student.num || "")}번</div>
+                <div class="quest-student-name">${safe(student.name || "")}</div>
+                <div class="quest-student-status">${safe(info.label)}</div>
+              </button>`;
+          }).join("")}
+        </div>
+        <div class="quest-batch-action-panel">
+          <div class="quest-action-buttons">
+            ${["inDeadlineDone","correction","lateDone","return"].map(key => {
+              const item = morningBatchModeInfo(key);
+              return `<button class="quest-action-btn ${item.className} ${morningBatchState.mode === key ? "active" : ""}" onclick="morningBatchSetMode('${key}')">${safe(item.label)}<br><strong>${safe(item.short)}</strong></button>`;
+            }).join("")}
+          </div>
+          <div class="quest-preview">
+            <div class="quest-preview-title">저장 전 확인</div>
+            <div class="quest-preview-main">${mode ? `${morningBatchState.selected.length}명 → ${safe(mode.label)} (${safe(mode.short)})` : "학생을 선택하고 처리 방식을 고르세요."}</div>
+            <div class="quest-preview-sub">기한내 완료, 확인 놓침 보정, 기한 후 완료, 다시 해요를 구분해 저장합니다.</div>
+          </div>
+        </div>`;
+      $("morningBatchFootInfo").textContent = mode
+        ? `${morningBatchState.selected.length}명 · ${mode.label} ${mode.short} 저장 예정`
+        : "학생 선택 → 처리 방식 선택 → 저장";
+    }
+
+    function morningBatchToggleStudent(studentId){
+      const selected = new Set(morningBatchState.selected);
+      if(selected.has(studentId)) selected.delete(studentId);
+      else selected.add(studentId);
+      morningBatchState.selected = [...selected];
+      renderMorningBatch();
+    }
+
+    function morningBatchSelect(filter){
+      const students = morningWindowStatuses(morningBatchState.date);
+      if(filter === "clear") morningBatchState.selected = [];
+      else morningBatchState.selected = students.filter(student => {
+        const info = morningBatchStatusInfo(student);
+        if(filter === "all") return true;
+        if(filter === "request") return info.cls === "req";
+        if(filter === "none") return info.cls === "none";
+        if(filter === "miss") return info.cls === "miss";
+        return false;
+      }).map(student => String(student.studentId || student.name || "")).filter(Boolean);
+      renderMorningBatch();
+    }
+
+    function morningBatchSetMode(mode){
+      morningBatchState.mode = mode;
+      renderMorningBatch();
+    }
+
+    async function saveMorningBatch(){
+      const day = statisticsMorningDays().find(item => String(item.date || "") === String(morningBatchState.date || "")) || {};
+      const mode = morningBatchModeInfo(morningBatchState.mode);
+      if(!morningBatchState.selected.length){ setStatus("처리할 학생을 선택하세요.", "err"); return; }
+      if(!mode){ setStatus("처리 방식을 선택하세요.", "err"); return; }
+      if(day.noSchool && !confirm("선택한 날짜는 미등교일입니다. 그래도 요일학습 처리를 저장할까요?")) return;
+
+      const selected = new Set(morningBatchState.selected);
+      const items = morningWindowStatuses(morningBatchState.date)
+        .filter(student => selected.has(String(student.studentId || student.name || "")))
+        .map(student => ({ name:student.name, studentName:student.name, status:mode.status }));
+      const ok = confirm(`${morningBatchState.date} ${morningBatchState.subject}\n${items.length}명을 '${mode.label} ${mode.short}'로 저장할까요?`);
+      if(!ok) return;
+
+      try{
+        setStatus("요일학습 학생별 처리를 저장하는 중입니다.");
+        await postAppsScriptAction({
+          action:"processMorningBatch",
+          date:morningBatchState.date,
+          subject:morningBatchState.subject,
+          items
+        });
+        closeMorningBatch();
+        await new Promise(resolve => setTimeout(resolve, 1800));
+        await loadAll(currentUser);
+        await showDept("statisticsOffice");
+        setStatus("요일학습 학생별 처리를 저장했습니다.", "ok");
+      }catch(e){
+        setStatus("요일학습 처리 실패: " + readableError(e), "err");
+      }
+    }
+
+    async function createDepartmentQuest(dept){
+      if(!currentProfile) return;
+      const title = $(`deptQuestTitle_${dept}`)?.value?.trim() || "";
+      const date = $(`deptQuestDate_${dept}`)?.value || "";
+      const time = $(`deptQuestTime_${dept}`)?.value || "13:50";
+      const stars = Number($(`deptQuestStars_${dept}`)?.value || 1);
+
+      if(!title){ setStatus("퀘스트 제목을 입력하세요.", "err"); return; }
+      if(!date){ setStatus("마감 날짜를 선택하세요.", "err"); return; }
+
+      const label = deptLabels[dept] || "부서";
+      const ok = confirm(`${label} 퀘스트를 만들까요?\n${title}\n마감: ${date} ${time}`);
+      if(!ok) return;
+
+      await sendDepartmentAction({
+        action: "createQuest",
+        department: dept,
+        actorEmail: currentProfile.email || currentUser?.email || "",
+        actorName: currentProfile.studentName || currentProfile.name || currentStudent?.name || label,
+        title,
+        deadline: `${date}T${time}`,
+        stars,
+        scoreIn: 1,
+        scoreCorrection: 2,
+        scoreLate: 1,
+        scoreMiss: -1,
+        autoDeduct: true,
+        requestEnabled: true
+      }, dept);
+    }
+
+    function renderRequestList({title, help, empty, list, innerOnly=false}){
+      const body = `
+        ${title ? `<h2>${safe(title)}</h2>` : ""}
+        ${help ? `<div class="dept-help">${safe(help)}</div>` : ""}
+        <div class="dept-list">
+          ${list.length ? list.map(renderDeptRequestCard).join("") : `<div class="empty">${safe(empty)}</div>`}
+        </div>
+      `;
+      return innerOnly ? body : body;
+    }
+
+    function renderDeptRequestCard(r){
+      const isMorning = r.type === "morningDone";
+      const title = isMorning
+        ? `${safe(r.studentName || "")} · ${safe(r.subject || "요일활동")}`
+        : `${safe(r.studentName || "")} · ${safe(r.questTitle || "퀘스트")}`;
+
+      const meta = [
+        r.date ? `날짜: ${safe(r.date)}` : "",
+        r.createdAtText ? `요청: ${safe(r.createdAtText)}` : "",
+        r.email ? `계정: ${safe(r.email)}` : ""
+      ].filter(Boolean).join("<br>");
+
+      const department = isMorning ? "statisticsOffice" : "educationDept";
+      const approveAction = isMorning ? "approveMorning" : "approveQuest";
+      const returnAction = isMorning ? "returnMorning" : "returnQuest";
+
+      return `
+        <article class="dept-card pending">
+          <div class="title">${title}</div>
+          <div class="meta">${meta || "요청 정보 확인 필요"}</div>
+          <div class="actions">
+            <button class="btn small" onclick="handleDeptRequestAction('${safe(r.id)}','${approveAction}','${department}')">완료 확인</button>
+            <button class="btn small" onclick="handleDeptRequestAction('${safe(r.id)}','${returnAction}','${department}')">다시 해요</button>
+          </div>
+        </article>
+      `;
+    }
+
+    let fineRulesCache = [];
+    let selectedCourtFineRule = null;
+    let selectedCourtFineInputValue = 1;
+    let courtFineRuleEditingId = "";
+    let courtSelectedStudents = {};
+    let courtFineManageOpen = false;
+
+    async function loadFineRulesForDept(includeHidden=false){
+      try{
+        const data = await fetchAppsScriptJson("getFineRules", { includeHidden: includeHidden ? "true" : "false" });
+        fineRulesCache = Array.isArray(data.rules) ? data.rules : [];
+
+        if(!selectedCourtFineRule || !fineRulesCache.some(rule => rule.id === selectedCourtFineRule.id && rule.active !== false)){
+          selectedCourtFineRule = fineRulesCache.find(rule => rule.active !== false && rule.status !== "숨김") || null;
+        }
+      }catch(e){
+        console.warn("벌금카드 불러오기 실패", e);
+        fineRulesCache = [];
+      }
+    }
+
+    function fineRuleAmountText(rule){
+      if(!rule) return "0진";
+      if(String(rule.calcType || "fixed") === "perValue"){
+        return `${num(rule.unitAmount || rule.amount || 0)}진 × 입력값`;
+      }
+      return `${num(rule.amount || 0)}진`;
+    }
+
+    function calcFineRuleAmount(rule, inputValue=1){
+      if(!rule) return 0;
+      if(String(rule.calcType || "fixed") === "perValue"){
+        return Math.max(0, Number(rule.unitAmount || rule.amount || 0) * Number(inputValue || 0));
+      }
+      return Math.max(0, Number(rule.amount || 0));
+    }
+
+    function findFineRule(ruleId){
+      return fineRulesCache.find(rule => String(rule.id || "") === String(ruleId || "")) || null;
+    }
+
+    function renderCourtDept(logs=[]){
+      const students = sortedStudents(dashboardData?.students || []);
+      const activeRules = fineRulesCache.filter(rule => rule.active !== false && rule.status !== "숨김");
+      if(!selectedCourtFineRule && activeRules.length) selectedCourtFineRule = activeRules[0];
+      const selected = selectedCourtFineRule || activeRules[0] || null;
+      const selectedAmount = calcFineRuleAmount(selected, selectedCourtFineInputValue);
+      const needsInput = selected && String(selected.calcType || "fixed") === "perValue";
+      const selectedStudents = Object.values(courtSelectedStudents || {});
+      const editing = findFineRule(courtFineRuleEditingId) || {};
+
+      return `
+        <h2>사법부 벌금 부과</h2>
+        <div class="dept-help">${safe(departmentRoleHelp("courtDept"))}</div>
+        <div class="dept-one">
+          <section>
+            <div class="dept-subcard">
+              <h3>학생 선택</h3>
+              <div class="admin-quick-row">
+                <button class="admin-quick-btn" onclick="selectAllCourtStudents()">전체 선택</button>
+                <button class="admin-quick-btn" onclick="clearCourtStudents()">선택 해제</button>
+                <span class="pill red">선택 ${selectedStudents.length}명</span>
+              </div>
+              <div class="court-student-grid">
+                ${students.map(s => {
+                  const id = String(s.studentId || s.name || "");
+                  const isSel = !!courtSelectedStudents[id];
+                  return `
+                    <button class="court-student-card ${isSel ? "sel" : ""}" onclick="toggleCourtStudent('${safe(id)}','${safe(s.name || "")}')">
+                      <div class="num">${safe(s.num || "")}번</div>
+                      <div class="name">${safe(s.name || "")}</div>
+                      <div class="mark">${isSel ? "벌금 대상" : "선택"}</div>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="dept-subcard">
+              <div class="section-title-line">
+                <h3>벌금 종류 선택</h3>
+                <button class="btn small" onclick="toggleCourtFineManage()">${courtFineManageOpen ? "벌금 부과로 돌아가기" : "⚙ 벌금카드 관리"}</button>
+              </div>
+              ${courtFineManageOpen ? renderCourtFineRuleManager(editing) : `
+                <div class="fine-rule-list">
+                  ${activeRules.length ? activeRules.map(rule => `
+                    <button class="fine-rule-card ${selected && selected.id === rule.id ? "active" : ""}" onclick="setCourtFineRule('${safe(rule.id)}')">
+                      <div class="title">${safe(rule.name)}</div>
+                      <div class="meta">${safe(fineRuleAmountText(rule))}${rule.note ? `<br>${safe(rule.note)}` : ""}</div>
+                    </button>
+                  `).join("") : `<div class="empty">사용 가능한 벌금카드가 없습니다. ⚙ 벌금카드 관리에서 먼저 만들어 주세요.</div>`}
+                </div>
+
+              <div class="dept-form">
+                <label>선택한 벌금
+                  <input id="courtFineRuleName" value="${safe(selected?.name || "")}" disabled>
+                </label>
+                <label>${needsInput ? "입력값" : "입력값"}
+                  <input id="courtFineInputValue" type="number" min="0" step="1" value="${safe(selectedCourtFineInputValue)}" ${needsInput ? "" : "disabled"} oninput="updateCourtFineInputValue(this.value)">
+                </label>
+                <label>예상 벌금 금액
+                  <input id="courtFineAmount" value="${num(selectedAmount)}진" disabled>
+                </label>
+                <label>신용점수 변화
+                  <input value="-1" disabled>
+                </label>
+              </div>
+
+              <div class="pill-row" style="margin-top:12px">
+                <button class="btn small dept-main-save" onclick="issueCourtFine()">선택 학생에게 벌금 부과</button>
+                <span class="pill red">신용점수 -1</span>
+                <span class="pill yellow">국세청 처리 대기</span>
+              </div>
+              `}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderCourtFineRuleManager(editing){
+      return `
+        <input id="courtFineRuleEditId" type="hidden" value="${safe(editing.id || "")}">
+        <div class="fine-rule-form">
+          <label>벌금명
+            <input id="courtFineRuleEditName" placeholder="예: 소란죄" value="${safe(editing.name || "")}">
+          </label>
+          <label>기본금액
+            <input id="courtFineRuleEditAmount" type="number" min="0" value="${safe(editing.amount || 500)}">
+          </label>
+          <label>계산방식
+            <select id="courtFineRuleEditCalcType">
+              <option value="fixed" ${String(editing.calcType || "fixed") === "fixed" ? "selected" : ""}>고정금액</option>
+              <option value="perValue" ${String(editing.calcType || "") === "perValue" ? "selected" : ""}>입력값 곱하기</option>
+            </select>
+          </label>
+          <label>단위금액
+            <input id="courtFineRuleEditUnitAmount" type="number" min="0" value="${safe(editing.unitAmount || 0)}">
+          </label>
+          <label>표시순서
+            <input id="courtFineRuleEditSortOrder" type="number" value="${safe(editing.sortOrder || 999)}">
+          </label>
+          <label>상태
+            <select id="courtFineRuleEditStatus">
+              <option value="사용" ${String(editing.status || "사용") !== "숨김" ? "selected" : ""}>사용</option>
+              <option value="숨김" ${String(editing.status || "") === "숨김" ? "selected" : ""}>숨김</option>
+            </select>
+          </label>
+          <label style="grid-column:span 2">비고
+            <input id="courtFineRuleEditNote" placeholder="카드 설명" value="${safe(editing.note || "")}">
+          </label>
+        </div>
+        <div class="fine-rule-toolbar">
+          <button class="btn small dept-main-save" onclick="saveFineRuleFromCourt()">벌금카드 저장</button>
+          <button class="btn small" onclick="editFineRuleFromCourt('')">새 카드 입력</button>
+          <span class="pill red">카드 변경은 기존 벌금기록에 영향 없음</span>
+        </div>
+
+        <div class="fine-rule-list">
+          ${fineRulesCache.length ? fineRulesCache.map(rule => `
+            <article class="fine-rule-card ${String(rule.status || "") === "숨김" ? "hidden-rule" : ""}">
+              <div class="title">${safe(rule.name)} ${String(rule.status || "") === "숨김" ? "(숨김)" : ""}</div>
+              <div class="meta">
+                ${safe(fineRuleAmountText(rule))} · 순서 ${num(rule.sortOrder || 999)}<br>
+                ${safe(rule.note || "")}
+              </div>
+              <div class="fine-rule-toolbar">
+                <button class="btn small" onclick="editFineRuleFromCourt('${safe(rule.id)}')">수정</button>
+                ${String(rule.status || "") !== "숨김" ? `<button class="btn small danger" onclick="archiveFineRuleFromCourt('${safe(rule.id)}')">숨김</button>` : ""}
+              </div>
+            </article>
+          `).join("") : `<div class="empty">등록된 벌금카드가 없습니다.</div>`}
+        </div>
+      `;
+    }
+
+    function setCourtFineRule(ruleId){
+      const rule = findFineRule(ruleId);
+      if(!rule) return;
+      selectedCourtFineRule = rule;
+      selectedCourtFineInputValue = String(rule.calcType || "fixed") === "perValue" ? Math.max(1, Number(selectedCourtFineInputValue || 1)) : 1;
+      const target = $("deptContent");
+      if(target) renderDepartmentContent("courtDept");
+    }
+
+    function toggleCourtFineManage(){
+      courtFineManageOpen = !courtFineManageOpen;
+      const target = $("deptContent");
+      if(target) renderDepartmentContent("courtDept");
+    }
+
+    function updateCourtFineInputValue(value){
+      selectedCourtFineInputValue = Number(value || 0);
+      const amountEl = $("courtFineAmount");
+      if(amountEl) amountEl.value = `${num(calcFineRuleAmount(selectedCourtFineRule, selectedCourtFineInputValue))}진`;
+    }
+
+    function toggleCourtStudent(studentId, studentName){
+      if(!studentId) return;
+      if(courtSelectedStudents[studentId]) delete courtSelectedStudents[studentId];
+      else courtSelectedStudents[studentId] = { studentId, studentName };
+      const target = $("deptContent");
+      if(target) renderDepartmentContent("courtDept");
+    }
+
+    function selectAllCourtStudents(){
+      courtSelectedStudents = {};
+      sortedStudents(dashboardData?.students || []).forEach(s => {
+        const id = String(s.studentId || s.name || "");
+        if(id) courtSelectedStudents[id] = { studentId:id, studentName:s.name || "" };
+      });
+      const target = $("deptContent");
+      if(target) renderDepartmentContent("courtDept");
+    }
+
+    function clearCourtStudents(){
+      courtSelectedStudents = {};
+      const target = $("deptContent");
+      if(target) renderDepartmentContent("courtDept");
+    }
+
+    function renderTaxDept(logs=[]){
+      const fines = (dashboardData?.fineItems || dashboardData?.fines || []).filter(f => {
+        const st = String(f.status || "");
+        return !isFineDoneStatus(st) && f.paid !== true;
+      }).sort((a,b) => finePriority(a.status) - finePriority(b.status) || String(b.dateFull || b.date).localeCompare(String(a.dateFull || a.date)));
+
+      return `
+        <h2>국세청 벌금 처리</h2>
+        <div class="dept-help">${safe(departmentRoleHelp("taxDept"))}</div>
+        <div class="dept-one">
+          <section>
+            <div class="dept-subcard">
+              <h3>처리할 벌금</h3>
+              <div class="dept-list">
+                ${fines.length ? fines.map(f => {
+                  const id = f.fineId || f.id || f.requestId || "";
+                  return `
+                    <article class="dept-card pending">
+                      <div class="title">${safe(f.name || f.studentName || "")} · ${safe(f.reason || "벌금")}</div>
+                      <div class="meta">
+                        금액: ${num(f.amount || 0)}진<br>
+                        상태: ${safe(f.status || "처리 필요")}<br>
+                        날짜: ${safe(f.date || f.issuedAtText || "")}
+                      </div>
+                      <div class="actions">
+                        <button class="btn small dept-main-save" onclick="payFineFromDept('${safe(id)}')">처리 완료</button>
+                      </div>
+                    </article>
+                  `;
+                }).join("") : `<div class="empty">처리할 벌금이 없습니다.</div>`}
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    let adminDeptMode = "good";
+    let adminDeptScores = {};
+
+    function renderAdminDept(logs=[]){
+      const students = sortedStudents(dashboardData?.students || []);
+      const entries = Object.values(adminDeptScores || {});
+      const goodCount = entries.filter(x => x.level === "good").length;
+      const midCount = entries.filter(x => x.level === "mid").length;
+      const badCount = entries.filter(x => x.level === "bad").length;
+
+      return `
+        <h2>행정부 역할·청소</h2>
+        <div class="dept-help">
+          학생 카드를 클릭하면 현재 선택한 평가가 바로 표시됩니다. 여러 명을 한 번에 고른 뒤 저장하면 됩니다.
+        </div>
+        <div class="admin-rule-note">
+          1일 1회 평가 원칙: 같은 학생은 같은 날짜에 한 번만 저장됩니다. 중복 저장은 Apps Script에서 제외됩니다.
+        </div>
+
+        <div class="admin-bulk-head">
+          <div class="admin-mode-row">
+            <button class="admin-mode-btn good ${adminDeptMode === "good" ? "active" : ""}" onclick="setAdminDeptMode('good')">잘함 +1</button>
+            <button class="admin-mode-btn mid ${adminDeptMode === "mid" ? "active" : ""}" onclick="setAdminDeptMode('mid')">보통 0</button>
+            <button class="admin-mode-btn bad ${adminDeptMode === "bad" ? "active" : ""}" onclick="setAdminDeptMode('bad')">못함 -1</button>
+          </div>
+          <div class="admin-bulk-counts">
+            <span class="admin-count-pill good">잘함 ${goodCount}</span>
+            <span class="admin-count-pill mid">보통 ${midCount}</span>
+            <span class="admin-count-pill bad">못함 ${badCount}</span>
+          </div>
+        </div>
+
+        <div class="admin-quick-row">
+          <button class="admin-quick-btn" onclick="selectAllAdminDeptCurrentMode()">현재 평가로 전체 선택</button>
+          <button class="admin-quick-btn" onclick="selectAllAdminDeptAs('good')">전체 잘함 +1</button>
+          <button class="admin-quick-btn" onclick="selectAllAdminDeptAs('mid')">전체 보통 0</button>
+          <button class="admin-quick-btn" onclick="selectAllAdminDeptAs('bad')">전체 못함 -1</button>
+        </div>
+
+        <div class="admin-top-actions">
+          <div class="admin-top-info">선택 ${entries.length}명 · 저장 버튼은 위/아래에 모두 있습니다.</div>
+          <button class="btn small" onclick="clearAdminDeptScores()">선택 초기화</button>
+          <button class="btn small admin-save-primary" onclick="submitAdminDeptBatch()">선택한 평가 저장</button>
+        </div>
+
+        <div class="admin-bulk-grid">
+          ${students.map(s => {
+            const id = String(s.studentId || s.name || "");
+            const selected = adminDeptScores[id] || null;
+            const level = selected ? selected.level : "";
+            const mark = level === "good" ? "잘함 +1" : level === "mid" ? "보통 0" : level === "bad" ? "못함 -1" : "클릭해서 평가";
+            return `
+              <button class="admin-student-card ${level}" onclick="assignAdminDeptScore('${safe(id)}','${safe(s.name)}')">
+                <div class="num">${safe(s.num)}번</div>
+                <div class="name">${safe(s.name)}</div>
+                <div class="mark">${mark}</div>
+              </button>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="admin-save-bar admin-save-sticky">
+          <div class="admin-save-info">선택 ${entries.length}명</div>
+          <button class="btn small" onclick="clearAdminDeptScores()">선택 초기화</button>
+          <button class="btn small admin-save-primary" onclick="submitAdminDeptBatch()">선택한 평가 저장</button>
+        </div>
+
+        <div class="dept-subcard" style="margin-top:12px">
+          <h3>행정부 오늘/최근 기록</h3>
+          ${renderDepartmentLogList("adminDept", logs, false)}
+        </div>
+      `;
+    }
+
+    function refreshAdminDeptContent(){
+      const target = $("deptContent");
+      if(target) target.innerHTML = renderAdminDept();
+    }
+
+    function setAdminDeptMode(mode){
+      adminDeptMode = mode;
+      refreshAdminDeptContent();
+    }
+
+    function assignAdminDeptScore(studentId, studentName){
+      if(!studentId) return;
+      adminDeptScores[studentId] = {
+        studentId,
+        studentName,
+        level: adminDeptMode
+      };
+      refreshAdminDeptContent();
+    }
+
+    function clearAdminDeptScores(){
+      adminDeptScores = {};
+      refreshAdminDeptContent();
+    }
+
+    function selectAllAdminDeptCurrentMode(){
+      const students = sortedStudents(dashboardData?.students || []);
+      students.forEach(s => {
+        const id = String(s.studentId || s.name || "");
+        if(!id) return;
+        adminDeptScores[id] = {
+          studentId: id,
+          studentName: s.name,
+          level: adminDeptMode
+        };
+      });
+      refreshAdminDeptContent();
+    }
+
+    function selectAllAdminDeptAs(mode){
+      adminDeptMode = mode;
+      selectAllAdminDeptCurrentMode();
+    }
+
+    async function submitAdminDeptBatch(){
+      if(!currentProfile) return;
+      const items = Object.values(adminDeptScores || {});
+      if(!items.length){
+        setStatus("평가할 학생을 먼저 선택하세요.", "err");
+        return;
+      }
+
+      const labelMap = { good: "잘함 +1", mid: "보통 0", bad: "못함 -1" };
+      const summary = items.map(x => `${x.studentName}(${labelMap[x.level] || x.level})`).join(", ");
+      const ok = confirm(`행정부 평가를 저장할까요?\n${summary}`);
+      if(!ok) return;
+
+      await sendDepartmentAction({
+        action: "adminBatch",
+        department: "adminDept",
+        actorEmail: currentProfile.email || currentUser?.email || "",
+        actorName: currentProfile.studentName || currentProfile.name || currentStudent?.name || "행정부",
+        targetTitle: "1인1역할·청소",
+        items
+      }, "adminDept");
+
+      adminDeptScores = {};
+    }
+
+
+    let questBatchState = {
+      dept: "",
+      questId: "",
+      mode: "",
+      selected: []
+    };
+
+    function normalizeQuestId(q){
+      return String(q?.questId || q?.id || q?.requestId || "");
+    }
+
+    function getAllDashboardQuests(){
+      return [
+        ...(dashboardData?.activeQuests || []),
+        ...(dashboardData?.quests || [])
+      ];
+    }
+
+    function findQuestById(questId){
+      return getAllDashboardQuests().find(q => normalizeQuestId(q) === String(questId)) || null;
+    }
+
+    function getQuestStudentStatuses(){
+      return [
+        ...(dashboardData?.studentQuestStatus || []),
+        ...(dashboardData?.questStatuses || []),
+        ...(dashboardData?.questStatus || [])
+      ];
+    }
+
+    function getStudentQuestState(questId, student){
+      const statuses = getQuestStudentStatuses();
+      const sid = String(student.studentId || "");
+      const name = String(student.name || "");
+      const found = statuses.find(s => {
+        const qid = String(s.questId || s.id || "");
+        const ssid = String(s.studentId || "");
+        const sname = String(s.studentName || s.name || "");
+        return qid === String(questId) && ((sid && ssid === sid) || (name && sname === name));
+      });
+      const status = found?.status || found?.result || "미처리";
+      return { ...(found || {}), status };
+    }
+
+    function questBatchStatusInfo(status){
+      const s = String(status || "미처리");
+      if(s === "기한내완료") return { label:"기한내 완료", cls:"done" };
+      if(s === "누락보정") return { label:"확인 놓침 보정", cls:"done" };
+      if(s === "기한후상쇄") return { label:"기한후 완료", cls:"done" };
+      if(s === "완료요청" || s === "부서에서 확인중") return { label:"완료 요청", cls:"req" };
+      if(s === "돌려보냄" || s === "다시 해요") return { label:"다시 해요", cls:"ret" };
+      if(s === "미완료" || s === "기한 지남" || s === "자동 미완료") return { label:"자동 미완료(-1)", cls:"miss" };
+      return { label:"미처리", cls:"none" };
+    }
+
+    function questBatchModeInfo(mode){
+      const map = {
+        inDeadlineDone: {
+          label:"기한내 완료",
+          short:"+1",
+          status:"기한내완료",
+          scoreChange:1,
+          className:"good",
+          reason:"기한내 완료 +1"
+        },
+        missedBeforeDeadline: {
+          label:"확인 놓침 보정",
+          short:"+2",
+          status:"누락보정",
+          scoreChange:2,
+          className:"correct",
+          reason:"기한 전에 했지만 부서 확인이 늦어진 경우 +2"
+        },
+        lateDone: {
+          label:"기한후 완료",
+          short:"+1",
+          status:"기한후상쇄",
+          scoreChange:1,
+          className:"late",
+          reason:"자동 미완료(-1) 뒤에 완료해서 +1로 상쇄"
+        },
+        return: {
+          label:"다시 해요",
+          short:"0",
+          status:"돌려보냄",
+          scoreChange:0,
+          className:"return",
+          reason:"완료 기준 미달로 다시 해요"
+        }
+      };
+      return map[mode] || null;
+    }
+
+    function ensureQuestBatchOverlay(){
+      let overlay = $("questBatchOverlay");
+      if(overlay) return overlay;
+      document.body.insertAdjacentHTML("beforeend", `
+        <div class="quest-batch-overlay" id="questBatchOverlay">
+          <div class="quest-batch-box">
+            <div class="quest-batch-head">
+              <div>
+                <div class="quest-batch-title" id="questBatchTitle">퀘스트 학생별 처리</div>
+                <div class="quest-batch-sub" id="questBatchSub">학생을 여러 명 선택하고 부서 처리를 고른 뒤 저장합니다.</div>
+              </div>
+              <button class="quest-batch-close" onclick="closeDeptQuestBatch()">×</button>
+            </div>
+            <div class="quest-batch-body" id="questBatchBody"></div>
+            <div class="quest-batch-foot">
+              <div class="quest-batch-foot-info" id="questBatchFootInfo">학생 선택 → 부서 처리 선택 → 저장</div>
+              <button class="btn small" onclick="closeDeptQuestBatch()">닫기</button>
+              <button class="btn small quest-batch-save" onclick="saveDeptQuestBatch()">저장하기</button>
+            </div>
+          </div>
+        </div>
+      `);
+      return $("questBatchOverlay");
+    }
+
+    function openDeptQuestBatch(dept, questId){
+      const q = findQuestById(questId);
+      if(!q){
+        setStatus("퀘스트 정보를 찾지 못했습니다. 현황판 동기화를 먼저 확인하세요.", "err");
+        return;
+      }
+      questBatchState = { dept, questId:String(questId), mode:"", selected:[] };
+      ensureQuestBatchOverlay().classList.add("on");
+      renderDeptQuestBatch();
+    }
+
+    function closeDeptQuestBatch(){
+      const overlay = $("questBatchOverlay");
+      if(overlay) overlay.classList.remove("on");
+      questBatchState = { dept:"", questId:"", mode:"", selected:[] };
+    }
+
+    function questBatchStudents(){
+      return sortedStudents(dashboardData?.students || []);
+    }
+
+    function questBatchCounts(){
+      const students = questBatchStudents();
+      const counts = { done:0, req:0, ret:0, miss:0, none:0 };
+      students.forEach(s => {
+        const info = questBatchStatusInfo(getStudentQuestState(questBatchState.questId, s).status);
+        if(info.cls === "done") counts.done++;
+        else if(info.cls === "req") counts.req++;
+        else if(info.cls === "ret") counts.ret++;
+        else if(info.cls === "miss") counts.miss++;
+        else counts.none++;
+      });
+      return counts;
+    }
+
+    function renderDeptQuestBatch(){
+      const q = findQuestById(questBatchState.questId);
+      if(!q) return;
+      const students = questBatchStudents();
+      const selected = new Set(questBatchState.selected);
+      const counts = questBatchCounts();
+      const modeInfo = questBatchModeInfo(questBatchState.mode);
+      const title = q.title || q.questTitle || "퀘스트";
+      const deadline = q.deadlineText || q.deadline || "";
+      const deptLabel = deptLabels[questBatchState.dept] || "부서";
+
+      $("questBatchTitle").textContent = `${deptLabel} · ${title}`;
+      $("questBatchSub").textContent = `마감: ${deadline || "-"} · 전체 학생을 카드로 보고 한 번에 처리합니다.`;
+
+      $("questBatchBody").innerHTML = `
+        <div class="quest-batch-stats">
+          <div class="quest-batch-stat"><div class="n">${counts.done}</div><div class="l">완료</div></div>
+          <div class="quest-batch-stat"><div class="n">${counts.req}</div><div class="l">완료 요청</div></div>
+          <div class="quest-batch-stat"><div class="n">${counts.ret}</div><div class="l">다시 해요</div></div>
+          <div class="quest-batch-stat"><div class="n">${counts.miss}</div><div class="l">자동 미완료</div></div>
+          <div class="quest-batch-stat"><div class="n">${counts.none}</div><div class="l">미처리</div></div>
+        </div>
+
+        <div class="quest-batch-tools">
+          <button class="quest-batch-tool" onclick="questBatchSelect('all')">전체 학생 선택</button>
+          <button class="quest-batch-tool" onclick="questBatchSelect('request')">완료 요청만</button>
+          <button class="quest-batch-tool" onclick="questBatchSelect('none')">미처리만</button>
+          <button class="quest-batch-tool" onclick="questBatchSelect('miss')">자동 미완료만</button>
+          <button class="quest-batch-tool" onclick="questBatchSelect('clear')">선택 해제</button>
+          <span class="quest-batch-count">선택 ${questBatchState.selected.length}명</span>
+        </div>
+
+        <div class="quest-batch-grid">
+          ${students.map(s => {
+            const sid = String(s.studentId || s.name || "");
+            const state = getStudentQuestState(questBatchState.questId, s);
+            const info = questBatchStatusInfo(state.status);
+            const isSel = selected.has(sid);
+            return `
+              <button class="quest-student-card ${info.cls} ${isSel ? "sel" : ""}" onclick="questBatchToggleStudent('${safe(sid)}')">
+                <div class="quest-student-num">${safe(s.num || "")}번</div>
+                <div class="quest-student-name">${safe(s.name || "")}</div>
+                <div class="quest-student-status">${safe(info.label)}</div>
+              </button>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="quest-batch-action-panel">
+          <div class="quest-action-buttons">
+            ${["inDeadlineDone","missedBeforeDeadline","lateDone","return"].map(key => {
+              const m = questBatchModeInfo(key);
+              return `<button class="quest-action-btn ${m.className} ${questBatchState.mode === key ? "active" : ""}" onclick="questBatchSetMode('${key}')">
+                ${safe(m.label)}<br><strong>${safe(m.short)}</strong>
+              </button>`;
+            }).join("")}
+          </div>
+          <div class="quest-preview">
+            <div class="quest-preview-title">저장 전 확인</div>
+            <div class="quest-preview-main">
+              ${modeInfo
+                ? `${questBatchState.selected.length}명 → ${safe(modeInfo.label)} (${safe(modeInfo.short)})`
+                : "학생을 선택하고 부서 처리를 고르세요."}
+            </div>
+            <div class="quest-preview-sub">
+              ${modeInfo
+                ? safe(modeInfo.reason)
+                : "부서는 기한내 완료(+1), 확인 놓침 보정(+2), 기한후 완료(+1), 다시 해요(0)만 저장합니다. 자동 미완료(-1)는 시스템 처리입니다."}
+            </div>
+          </div>
+        </div>
+      `;
+
+      $("questBatchFootInfo").textContent = modeInfo
+        ? `${questBatchState.selected.length}명 · ${modeInfo.label} ${modeInfo.short} 저장 예정`
+        : "학생 선택 → 부서 처리 선택 → 저장";
+    }
+
+    function questBatchToggleStudent(studentId){
+      const set = new Set(questBatchState.selected);
+      if(set.has(studentId)) set.delete(studentId);
+      else set.add(studentId);
+      questBatchState.selected = [...set];
+      renderDeptQuestBatch();
+    }
+
+    function questBatchSelect(mode){
+      const students = questBatchStudents();
+      if(mode === "clear"){
+        questBatchState.selected = [];
+      }else if(mode === "all"){
+        questBatchState.selected = students.map(s => String(s.studentId || s.name || "")).filter(Boolean);
+      }else{
+        questBatchState.selected = students.filter(s => {
+          const info = questBatchStatusInfo(getStudentQuestState(questBatchState.questId, s).status);
+          if(mode === "request") return info.cls === "req";
+          if(mode === "none") return info.cls === "none";
+          if(mode === "miss") return info.cls === "miss";
+          return false;
+        }).map(s => String(s.studentId || s.name || "")).filter(Boolean);
+      }
+      renderDeptQuestBatch();
+    }
+
+    function questBatchSetMode(mode){
+      questBatchState.mode = mode;
+      renderDeptQuestBatch();
+    }
+
+    function questBatchSelectedItems(){
+      const q = findQuestById(questBatchState.questId);
+      const modeInfo = questBatchModeInfo(questBatchState.mode);
+      const selected = new Set(questBatchState.selected);
+      return questBatchStudents()
+        .filter(s => selected.has(String(s.studentId || s.name || "")))
+        .map(s => {
+          const state = getStudentQuestState(questBatchState.questId, s);
+          return {
+            studentId: String(s.studentId || s.name || ""),
+            studentName: String(s.name || ""),
+            questId: questBatchState.questId,
+            questTitle: String(q?.title || q?.questTitle || ""),
+            requestId: String(state.requestId || state.recordId || ""),
+            previousStatus: String(state.status || "미처리"),
+            mode: questBatchState.mode,
+            status: modeInfo.status,
+            scoreChange: modeInfo.scoreChange,
+            reason: modeInfo.reason
+          };
+        });
+    }
+
+    async function saveDeptQuestBatch(){
+      if(!currentProfile) return;
+      const modeInfo = questBatchModeInfo(questBatchState.mode);
+      if(!questBatchState.selected.length){
+        setStatus("처리할 학생을 선택하세요.", "err");
+        return;
+      }
+      if(!modeInfo){
+        setStatus("부서 처리를 선택하세요.", "err");
+        return;
+      }
+
+      const q = findQuestById(questBatchState.questId);
+      const items = questBatchSelectedItems();
+      const previewNames = items.slice(0,8).map(x => x.studentName).join(", ") + (items.length > 8 ? ` 외 ${items.length-8}명` : "");
+      const ok = confirm(
+        `저장 전에 다시 확인합니다.\n\n` +
+        `퀘스트: ${q?.title || q?.questTitle || ""}\n` +
+        `대상: ${previewNames}\n` +
+        `처리: ${modeInfo.label} ${modeInfo.short}\n\n` +
+        `이대로 저장할까요?`
+      );
+      if(!ok) return;
+
+      await sendDepartmentAction({
+        action: "processQuestStudentBatch",
+        department: questBatchState.dept,
+        actorEmail: currentProfile.email || currentUser?.email || "",
+        actorName: currentProfile.studentName || currentProfile.name || currentStudent?.name || "부서 담당자",
+        questId: questBatchState.questId,
+        questTitle: q?.title || q?.questTitle || "",
+        mode: questBatchState.mode,
+        items
+      }, questBatchState.dept);
+
+      closeDeptQuestBatch();
+    }
+
+
+    async function sendDepartmentAction(payload, afterDepartment){
+      try{
+        setStatus("부서 처리 요청을 전송하는 중입니다.");
+        await postAppsScriptAction(payload);
+
+        setStatus("처리 요청을 보냈습니다. 잠시 후 화면을 새로고침합니다.", "ok");
+
+        await new Promise(resolve => setTimeout(resolve, 1800));
+        await loadAll(currentUser);
+        if(afterDepartment) await showDept(afterDepartment);
+      }catch(e){
+        setStatus("처리 요청 전송 실패: " + readableError(e), "err");
+      }
+    }
+
+    async function handleDeptRequestAction(requestId, action, department){
+      if(!currentProfile) return;
+      const label = action.includes("return") ? "다시 해요" : "완료 확인";
+      const ok = confirm(`저장 전에 다시 확인합니다.\n\n${label} 처리할까요?`);
+      if(!ok) return;
+
+      await sendDepartmentAction({
+        action,
+        requestId,
+        department,
+        actorEmail: currentProfile.email || currentUser?.email || "",
+        actorName: currentProfile.studentName || currentProfile.name || currentStudent?.name || "부서 담당자"
+      }, department);
+    }
+
+    async function issueCourtFine(){
+      if(!currentProfile) return;
+      const rule = selectedCourtFineRule;
+      const inputValue = Number($("courtFineInputValue")?.value || selectedCourtFineInputValue || 1);
+      const amount = calcFineRuleAmount(rule, inputValue);
+      const items = Object.values(courtSelectedStudents || {});
+
+      if(!items.length){ setStatus("벌금을 부과할 학생을 선택하세요.", "err"); return; }
+      if(!rule){ setStatus("벌금카드를 먼저 선택하세요.", "err"); return; }
+      if(!amount || amount <= 0){ setStatus("벌금 금액을 입력하세요.", "err"); return; }
+
+      const previewNames = items.slice(0, 8).map(x => x.studentName).join(", ") + (items.length > 8 ? ` 외 ${items.length - 8}명` : "");
+      const ok = confirm(`${previewNames}에게 ${rule.name} ${num(amount)}진 벌금을 부과할까요?\n대상 ${items.length}명 모두 신용점수 -1도 함께 기록됩니다.`);
+      if(!ok) return;
+
+      await sendDepartmentAction({
+        action: "issueFineBatch",
+        department: "courtDept",
+        actorEmail: currentProfile.email || currentUser?.email || "",
+        actorName: currentProfile.studentName || currentProfile.name || currentStudent?.name || "사법부",
+        fineRuleId: rule.id,
+        inputValue,
+        reason: rule.name,
+        amount,
+        items
+      }, "courtDept");
+
+      courtSelectedStudents = {};
+    }
+
+    async function payFineFromDept(fineId){
+      if(!currentProfile) return;
+      const ok = confirm("이 벌금을 처리 완료로 바꿀까요?");
+      if(!ok) return;
+
+      await sendDepartmentAction({
+        action: "payFine",
+        requestId: fineId,
+        department: "taxDept",
+        actorEmail: currentProfile.email || currentUser?.email || "",
+        actorName: currentProfile.studentName || currentProfile.name || currentStudent?.name || "국세청"
+      }, "taxDept");
+    }
+
+    function editFineRuleFromCourt(ruleId){
+      courtFineRuleEditingId = ruleId || "";
+      const target = $("deptContent");
+      if(target) renderDepartmentContent("courtDept");
+    }
+
+    async function saveFineRuleFromCourt(){
+      if(!currentProfile) return;
+
+      const id = $("courtFineRuleEditId")?.value || "";
+      const name = $("courtFineRuleEditName")?.value?.trim() || "";
+      const amount = Number($("courtFineRuleEditAmount")?.value || 0);
+      const calcType = $("courtFineRuleEditCalcType")?.value || "fixed";
+      const unitAmount = Number($("courtFineRuleEditUnitAmount")?.value || 0);
+      const sortOrder = Number($("courtFineRuleEditSortOrder")?.value || 999);
+      const status = $("courtFineRuleEditStatus")?.value || "사용";
+      const note = $("courtFineRuleEditNote")?.value?.trim() || "";
+
+      if(!name){ setStatus("벌금명을 입력하세요.", "err"); return; }
+      if(amount < 0 || Number.isNaN(amount)){ setStatus("기본금액을 확인하세요.", "err"); return; }
+      if(calcType === "perValue" && (!unitAmount || unitAmount <= 0)){
+        setStatus("입력값 곱하기 방식은 단위금액이 필요합니다.", "err");
+        return;
+      }
+
+      const ok = confirm(`${name} 벌금카드를 저장할까요?\n기존 벌금기록은 바뀌지 않습니다.`);
+      if(!ok) return;
+
+      await sendDepartmentAction({
+        action: "saveFineRule",
+        department: "courtDept",
+        actorEmail: currentProfile.email || currentUser?.email || "",
+        actorName: currentProfile.studentName || currentProfile.name || currentStudent?.name || "사법부",
+        id,
+        name,
+        amount,
+        calcType,
+        unitAmount,
+        sortOrder,
+        status,
+        note
+      }, "courtDept");
+    }
+
+    async function archiveFineRuleFromCourt(ruleId){
+      if(!currentProfile) return;
+      const rule = findFineRule(ruleId);
+      if(!rule){ setStatus("벌금카드를 찾지 못했습니다.", "err"); return; }
+
+      const ok = confirm(`${rule.name} 벌금카드를 숨길까요?\n기존 벌금기록은 그대로 남습니다.`);
+      if(!ok) return;
+
+      await sendDepartmentAction({
+        action: "archiveFineRule",
+        department: "courtDept",
+        actorEmail: currentProfile.email || currentUser?.email || "",
+        actorName: currentProfile.studentName || currentProfile.name || currentStudent?.name || "사법부",
+        ruleId,
+        reason: "사법부가 벌금카드를 숨김"
+      }, "courtDept");
+    }
+
+    async function adminDeptAction(studentId, studentName, decision){
+      if(!currentProfile) return;
+      const action = decision === "완료 확인" ? "approveAdmin" : "returnAdmin";
+      const ok = confirm(`${studentName} 학생의 역할·청소를 '${decision}' 처리할까요?`);
+      if(!ok) return;
+
+      await sendDepartmentAction({
+        action,
+        department: "adminDept",
+        actorEmail: currentProfile.email || currentUser?.email || "",
+        actorName: currentProfile.studentName || currentProfile.name || currentStudent?.name || "행정부",
+        studentId,
+        studentName,
+        targetTitle: "1인1역할·청소"
+      }, "adminDept");
+    }
+
+    function hidePages(){
+      ["pageDashboard","pageMy","pageBoard","pageRecords","pageTeacher","pageDept"].forEach(id => $(id).classList.remove("on"));
+    }
+
+    function setActiveMenu(key){
+      document.querySelectorAll(".menu-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.page === key);
+      });
+    }
+
+    function sortedStudents(students){
+      return [...students].sort((a,b)=>Number(a.num||999)-Number(b.num||999));
+    }
+
+    function findCurrentStudent(user, profile, data){
+      const students = data?.students || [];
+
+      if(profile?.studentId){
+        const byId = students.find(s => s.studentId === profile.studentId);
+        if(byId) return byId;
+      }
+
+      if(profile?.number !== null && profile?.number !== undefined){
+        const byNum = students.find(s => Number(s.num) === Number(profile.number));
+        if(byNum) return byNum;
+      }
+
+      if(profile?.studentName || profile?.name){
+        const targetName = String(profile.studentName || profile.name || "");
+        const byName = students.find(s => String(s.name || "") === targetName);
+        if(byName) return byName;
+      }
+
+      const email = String(user?.email || profile?.email || "").toLowerCase();
+      return students.find(s => String(s.email || "").toLowerCase() === email) || null;
+    }
+
+    function includesName(list, name){
+      return Array.isArray(list) && list.includes(name);
+    }
+
+    function finePriority(status){
+      const s = String(status || "");
+      if(s.includes("처리필요")) return 1;
+      if(s.includes("확인")) return 2;
+      if(s.includes("기다")) return 3;
+      if(s.includes("다시")) return 4;
+      if(s.includes("완료")) return 9;
+      return 5;
+    }
+
+    function isFineDoneStatus(status){
+      const s = String(status || "");
+      return s.includes("완료") || s === "벌금 처리 완료" || s === "처리완료";
+    }
+
+    function sameStudentFine(fine, student){
+      const sid = String(student?.studentId || "");
+      const name = String(student?.name || "");
+      return (sid && String(fine.studentId || "") === sid) || (name && String(fine.name || fine.studentName || "") === name);
+    }
+
+    function gradeInfo(g){
+      const v=String(g||"3");
+      if(v==="1") return {emoji:"💎",name:"다이아",cls:"grade-dia"};
+      if(v==="2") return {emoji:"🥇",name:"골드",cls:"grade-gold"};
+      if(v==="3") return {emoji:"🥈",name:"실버",cls:"grade-silver"};
+      if(v==="4") return {emoji:"🥉",name:"브론즈",cls:"grade-bronze"};
+      return {emoji:"⚠️",name:"주의",cls:"grade-warn"};
+    }
+
+    function num(v){ if(v===undefined||v===null||v==="") return "0"; const n=Number(v); return Number.isNaN(n)?String(v):(Number.isInteger(n)?String(n):String(Math.round(n*10)/10)); }
+    function safe(v){ return String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
+    function setStatus(message,type=""){ const el=$("status"); if(!message){el.className="status";el.textContent="";return;} el.textContent=message; el.className="status on"+(type?" "+type:""); }
+    function readableError(e){
+      const code=e?.code||"";
+      if(code.includes("unauthorized-domain")) return "승인되지 않은 도메인입니다.";
+      if(code.includes("popup-closed-by-user")) return "로그인 창이 닫혔습니다.";
+      if(code.includes("permission-denied")) return "Firestore 읽기/쓰기 권한이 없습니다. 보안 규칙을 확인해야 합니다.";
+      return e?.message || String(e);
+    }
+    window.cancelRequest = cancelRequest;
+    window.updateRecordSearch = updateRecordSearch;
+    window.showDept = showDept;
+    window.handleDeptRequestAction = handleDeptRequestAction;
+    window.openDeptQuestBatch = openDeptQuestBatch;
+    window.closeDeptQuestBatch = closeDeptQuestBatch;
+    window.questBatchToggleStudent = questBatchToggleStudent;
+    window.questBatchSelect = questBatchSelect;
+    window.questBatchSetMode = questBatchSetMode;
+    window.saveDeptQuestBatch = saveDeptQuestBatch;
+    window.switchTeacherTab = switchTeacherTab;
+    window.setTeacherDepartment = setTeacherDepartment;
+    window.toggleDepartmentStudent = toggleDepartmentStudent;
+    window.selectAllTeacherDepartment = selectAllTeacherDepartment;
+    window.clearTeacherDepartment = clearTeacherDepartment;
+    window.saveTeacherDepartmentAssignments = saveTeacherDepartmentAssignments;
+    window.createDepartmentQuest = createDepartmentQuest;
+    window.setStatsNoSchool = setStatsNoSchool;
+    window.selectStatisticsMorningDate = selectStatisticsMorningDate;
+    window.openMorningBatch = openMorningBatch;
+    window.closeMorningBatch = closeMorningBatch;
+    window.morningBatchToggleStudent = morningBatchToggleStudent;
+    window.morningBatchSelect = morningBatchSelect;
+    window.morningBatchSetMode = morningBatchSetMode;
+    window.saveMorningBatch = saveMorningBatch;
+    window.switchDeptView = switchDeptView;
+    window.undoDepartmentLog = undoDepartmentLog;
+    window.setCourtFineRule = setCourtFineRule;
+    window.toggleCourtFineManage = toggleCourtFineManage;
+    window.updateCourtFineInputValue = updateCourtFineInputValue;
+    window.toggleCourtStudent = toggleCourtStudent;
+    window.selectAllCourtStudents = selectAllCourtStudents;
+    window.clearCourtStudents = clearCourtStudents;
+    window.issueCourtFine = issueCourtFine;
+    window.payFineFromDept = payFineFromDept;
+    window.editFineRuleFromCourt = editFineRuleFromCourt;
+    window.saveFineRuleFromCourt = saveFineRuleFromCourt;
+    window.archiveFineRuleFromCourt = archiveFineRuleFromCourt;
+    window.requestFineProcessFromMy = requestFineProcessFromMy;
+    window.adminDeptAction = adminDeptAction;
+    window.setAdminDeptMode = setAdminDeptMode;
+    window.assignAdminDeptScore = assignAdminDeptScore;
+    window.clearAdminDeptScores = clearAdminDeptScores;
+    window.submitAdminDeptBatch = submitAdminDeptBatch;
+    window.selectAllAdminDeptCurrentMode = selectAllAdminDeptCurrentMode;
+    window.selectAllAdminDeptAs = selectAllAdminDeptAs;
+  </script>
+</body>
+</html>
